@@ -19,7 +19,7 @@
     * { box-sizing: border-box; }
     body {
       margin: 0 auto;
-      padding: 12px;
+      padding: 12px 12px 92px;
       max-width: 1020px;
       background: #f1f5f9;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
@@ -56,16 +56,14 @@
       background: var(--wa-green);
       color: #ffffff;
       text-align: center;
-      font-size: 1rem;
+      font-size: 0.95rem;
       font-weight: 700;
       padding: 9px 12px;
       border-radius: 8px;
       margin-bottom: 10px;
       text-decoration: none;
     }
-    .search-bar {
-      margin-bottom: 8px;
-    }
+    .search-bar { margin-bottom: 8px; }
     .search-bar input {
       width: 100%;
       padding: 11px 14px;
@@ -192,25 +190,92 @@
       background: var(--gold-light);
       border: 1px solid var(--gold);
       color: #92400e;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 800;
-      padding: 3px 9px;
+      padding: 4px 8px;
       border-radius: 5px;
       white-space: nowrap;
     }
-    .wa-btn {
+    .add-btn {
       background: var(--wa-green);
       color: #ffffff;
+      border: none;
       font-size: 0.85rem;
       font-weight: 700;
-      padding: 5px 11px;
+      padding: 6px 11px;
       border-radius: 5px;
-      text-decoration: none;
+      cursor: pointer;
+      font-family: inherit;
       white-space: nowrap;
+    }
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #f8fafc;
+      border: 1px solid var(--navy);
+      border-radius: 6px;
+      padding: 2px 4px;
+    }
+    .step-btn {
+      width: 26px;
+      height: 26px;
+      border: none;
+      border-radius: 4px;
+      background: var(--navy);
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .step-qty {
+      min-width: 20px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.95rem;
     }
     .ltr { unicode-bidi: isolate; direction: ltr; display: inline-block; }
 
-    /* Lightbox Zoom Modal */
+    /* Floating Cart Bar */
+    .cart-bar {
+      display: none;
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 640px;
+      background: var(--navy);
+      color: #ffffff;
+      border: 2px solid var(--gold);
+      border-radius: 12px;
+      padding: 10px 14px;
+      z-index: 9000;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.35);
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .cart-bar.open { display: flex; }
+    .cart-summary { font-size: 0.95rem; font-weight: 700; line-height: 1.35; }
+    .cart-summary span { color: #fde68a; }
+    .cart-open-btn {
+      background: var(--wa-green);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+
+    /* Modals */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -219,7 +284,7 @@
       z-index: 9999;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 14px;
     }
     .modal-backdrop.open { display: flex; }
     .modal-box {
@@ -227,7 +292,8 @@
       border-radius: 12px;
       max-width: 520px;
       width: 100%;
-      overflow: hidden;
+      max-height: 90vh;
+      overflow-y: auto;
       position: relative;
       box-shadow: 0 20px 40px rgba(0,0,0,0.4);
     }
@@ -251,16 +317,11 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      max-height: 62vh;
+      max-height: 55vh;
       overflow: hidden;
       border-bottom: 1px solid #e2e8f0;
     }
-    .modal-img-wrap img {
-      width: 100%;
-      max-height: 62vh;
-      object-fit: contain;
-      display: block;
-    }
+    .modal-img-wrap img { width: 100%; max-height: 55vh; object-fit: contain; display: block; }
     .modal-info { padding: 14px 16px; }
     .modal-meta { font-size: 0.85rem; color: var(--blue); font-weight: 700; margin-bottom: 4px; }
     .modal-title { font-size: 1.05rem; font-weight: 800; margin-bottom: 10px; line-height: 1.4; }
@@ -274,16 +335,77 @@
       padding: 6px 14px;
       border-radius: 6px;
     }
-    .modal-wa {
+
+    /* Cart Modal */
+    .cart-header {
+      background: var(--navy);
+      color: #ffffff;
+      padding: 14px 16px;
+      font-size: 1.1rem;
+      font-weight: 800;
+      border-bottom: 3px solid var(--gold);
+    }
+    .cart-items { padding: 10px 14px; max-height: 45vh; overflow-y: auto; }
+    .cart-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 0;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .cart-row-info { flex: 1; min-width: 0; }
+    .cart-row-title { font-size: 0.88rem; font-weight: 700; }
+    .cart-row-sub { font-size: 0.8rem; color: var(--muted); }
+    .cart-del {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: none;
+      border-radius: 4px;
+      padding: 4px 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .cart-form { padding: 10px 14px; background: #f8fafc; border-top: 1px solid #e2e8f0; }
+    .cart-form input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      margin-bottom: 8px;
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+    .cart-footer { padding: 12px 14px; border-top: 1px solid #e2e8f0; }
+    .cart-total-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+    .cart-btns { display: flex; gap: 8px; }
+    .send-wa-btn {
       flex: 1;
-      text-align: center;
       background: var(--wa-green);
       color: #ffffff;
-      font-size: 0.95rem;
+      border: none;
+      border-radius: 8px;
+      padding: 11px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .clear-btn {
+      background: #e2e8f0;
+      color: var(--navy);
+      border: none;
+      border-radius: 8px;
+      padding: 11px 14px;
       font-weight: 700;
-      padding: 8px 14px;
-      border-radius: 6px;
-      text-decoration: none;
+      cursor: pointer;
+      font-family: inherit;
     }
     @media (max-width: 720px) {
       .hero-banner { flex-direction: column; text-align: center; }
@@ -335,7 +457,9 @@
         <div class="prod-name">شاحن اسكوتر كهربائي ليثيوم ٣٦ فولت ٢ امبير</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">650</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-001" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-1">
+            <button class="add-btn" onclick="changeQty(1, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -355,7 +479,9 @@
         <div class="prod-name">شاحن اسكوتر كهربائي ليثيوم كواي ٤٨ فولت ٣ امبير</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">950</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-002" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-2">
+            <button class="add-btn" onclick="changeQty(2, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -375,7 +501,9 @@
         <div class="prod-name">شاحن اسكوتر كهربائي ليثيوم فيجوري ٤٨ فولت ٣ امبير</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">750</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-003" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-3">
+            <button class="add-btn" onclick="changeQty(3, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -395,7 +523,9 @@
         <div class="prod-name">شاحن اسكوتر كهربائي ليثيوم الندي ٤٨ فولت ٤ امبير</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">750</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-004" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-4">
+            <button class="add-btn" onclick="changeQty(4, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -415,7 +545,9 @@
         <div class="prod-name">شاحن اسكوتر كهربائي ليثيوم ٦٠ فولت ٣ امبير</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">1,000</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-005" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-5">
+            <button class="add-btn" onclick="changeQty(5, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -435,7 +567,9 @@
         <div class="prod-name">شاحن اسكوتر كهربائي ليثيوم ٧٢ فولت ٥ امبير</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">1,350</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-006" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-6">
+            <button class="add-btn" onclick="changeQty(6, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -455,7 +589,9 @@
         <div class="prod-name">شاحن اسكوتر كبير اصلي شركه ابو حواء</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">3,500</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-007" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-7">
+            <button class="add-btn" onclick="changeQty(7, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -475,7 +611,9 @@
         <div class="prod-name">كونفرت اسكوتر كيت اصلي شركه ابو حواء</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">450</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-008" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-8">
+            <button class="add-btn" onclick="changeQty(8, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -495,7 +633,9 @@
         <div class="prod-name">محول جهد كهربائي (كونفرتر 12 فولت للأنوار والكلاكس) ألومنيوم مضلع</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">400</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-009" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-9">
+            <button class="add-btn" onclick="changeQty(9, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -515,7 +655,9 @@
         <div class="prod-name">محول فولت (كونفرتر) سكوتر كهربائي 30V-72V إلى 12V (Zhengbolong 0172)</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">300</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-010" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-10">
+            <button class="add-btn" onclick="changeQty(10, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -535,7 +677,9 @@
         <div class="prod-name">كنترولر ماكسيموس ليثيوم 3000W 72V</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">3,500</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-011" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-11">
+            <button class="add-btn" onclick="changeQty(11, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -555,7 +699,9 @@
         <div class="prod-name">كنترولر سكوتر كهربائي أحمر (ARAFAT FOC Sine Wave) 36V-72V (30A-39A)</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">3,000</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-012" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-12">
+            <button class="add-btn" onclick="changeQty(12, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -575,7 +721,9 @@
         <div class="prod-name">كنترولر سكوتر كهربائي (ALIHUBBU) 48V/60V/72V - قدرة 1500W - تيار 45A</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">3,000</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-013" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-13">
+            <button class="add-btn" onclick="changeQty(13, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -595,7 +743,9 @@
         <div class="prod-name">كنترولر ذكي بلوتوث (Lanling 5-in-1) 48V/60V/72V - 400W-1200W (20A-40A)</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">2,500</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-014" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-14">
+            <button class="add-btn" onclick="changeQty(14, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -615,7 +765,9 @@
         <div class="prod-name">كنترولر سكوتر كهربائي (Jingkuo Chaosuwang) 15 ترانزستور 48V/60V/72V - 800W-1200W - 50A</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">2,500</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-015" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-15">
+            <button class="add-btn" onclick="changeQty(15, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -635,7 +787,9 @@
         <div class="prod-name">كنترولر سكوتر كهربائي (KITE APO / SEMBA APO Sine Wave) 48V - تيار 24A (فيش مدمجة)</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">1,600</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-016" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-16">
+            <button class="add-btn" onclick="changeQty(16, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -655,7 +809,9 @@
         <div class="prod-name">كنترولر سكوتر كهربائي (ARAFAT SD) 48V/64V - قدرة 650W - تيار 32A (بضفيرة أسلاك)</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">1,000</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-017" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-17">
+            <button class="add-btn" onclick="changeQty(17, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -675,7 +831,9 @@
         <div class="prod-name">كنترولر سكوتر كهربائي (ARAFAT TD 9T) 48V/64V - قدرة 500W - تيار 27A (بضفيرة أسلاك)</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">950</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-018" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-18">
+            <button class="add-btn" onclick="changeQty(18, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -695,7 +853,9 @@
         <div class="prod-name">كنترول سمارت ٤٥٠ وات</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">750</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-019" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-19">
+            <button class="add-btn" onclick="changeQty(19, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -715,7 +875,9 @@
         <div class="prod-name">كنترولر سكوتر كهربائي (ARAFAT) 48V - قدرة 350W - تيار 18A (بضفيرة أسلاك)</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">650</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-020" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-20">
+            <button class="add-btn" onclick="changeQty(20, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -735,7 +897,9 @@
         <div class="prod-name">حساس ماتور ٦٥٠ وات</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">250</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-021" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-21">
+            <button class="add-btn" onclick="changeQty(21, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -755,7 +919,9 @@
         <div class="prod-name">حساس ماتور كواي ٤٥٠ وات</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">250</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-022" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-22">
+            <button class="add-btn" onclick="changeQty(22, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -775,7 +941,9 @@
         <div class="prod-name">جهاز فحص ومطابقة ضفيرة الموتور والكنترولر (Ebike Wiring Instrument)</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">800</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-023" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-23">
+            <button class="add-btn" onclick="changeQty(23, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -795,7 +963,9 @@
         <div class="prod-name">جهاز فحص أعطال السكوتر الكهربائي الشامل (WuAi / Bo Ai Zhi)</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">500</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-024" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-24">
+            <button class="add-btn" onclick="changeQty(24, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -815,7 +985,9 @@
         <div class="prod-name">طقم مقابض وكتل مفاتيح كامل (يمين وشمال) بأزرار P وR برتقالية و3 سرعات وانتظار</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">1,200</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-025" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-25">
+            <button class="add-btn" onclick="changeQty(25, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -835,7 +1007,9 @@
         <div class="prod-name">طقم مقابض وكتل مفاتيح كامل (يمين وشمال) بأزرار P وR سوداء ومقابض فرامل</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">1,000</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-026" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-26">
+            <button class="add-btn" onclick="changeQty(26, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -855,7 +1029,9 @@
         <div class="prod-name">طقم يمين وشمال ٢٠٠٠ وات</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">800</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-027" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-27">
+            <button class="add-btn" onclick="changeQty(27, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -875,7 +1051,9 @@
         <div class="prod-name">مقبض كيت واكس رود وماكسيموس اصلي شركه</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">700</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-028" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-28">
+            <button class="add-btn" onclick="changeQty(28, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -895,7 +1073,9 @@
         <div class="prod-name">كتله شمال كيت واكس رود وماكسيموس</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">550</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-029" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-29">
+            <button class="add-btn" onclick="changeQty(29, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -915,7 +1095,9 @@
         <div class="prod-name">مقبض تزويد بشاشة ديجيتال بمستوى البطارية ومفتاح تشغيل</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">350</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-030" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-30">
+            <button class="add-btn" onclick="changeQty(30, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -935,7 +1117,9 @@
         <div class="prod-name">مقبض تزويد ١٢٣ بي زرار انتظار</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">175</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-031" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-31">
+            <button class="add-btn" onclick="changeQty(31, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -955,7 +1139,9 @@
         <div class="prod-name">مقبض تزويد 123 وباركينج</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">150</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-032" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-32">
+            <button class="add-btn" onclick="changeQty(32, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -975,7 +1161,9 @@
         <div class="prod-name">مقبض تزويد 123</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">125</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-033" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-33">
+            <button class="add-btn" onclick="changeQty(33, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -995,7 +1183,9 @@
         <div class="prod-name">مقبض تزويد 123</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">100</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-034" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-34">
+            <button class="add-btn" onclick="changeQty(34, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1015,7 +1205,9 @@
         <div class="prod-name">مقبض ماجيك داخل الكتله كواي</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">200</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-035" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-35">
+            <button class="add-btn" onclick="changeQty(35, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1035,7 +1227,9 @@
         <div class="prod-name">مقبض ماجيك داخل الكتله فيجوري</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">200</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-036" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-36">
+            <button class="add-btn" onclick="changeQty(36, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1055,7 +1249,9 @@
         <div class="prod-name">مقبض ماجيك لطش</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">175</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-037" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-37">
+            <button class="add-btn" onclick="changeQty(37, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1075,7 +1271,9 @@
         <div class="prod-name">تيل فرامل ابو حوا ازرق</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">80</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-038" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-38">
+            <button class="add-btn" onclick="changeQty(38, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1095,7 +1293,9 @@
         <div class="prod-name">تيل فرامل باكم (ديسك) - توب حوا (TOP HAWA)</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">100</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-039" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-39">
+            <button class="add-btn" onclick="changeQty(39, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1115,7 +1315,9 @@
         <div class="prod-name">تيل فرامل ديسك الاسكوتر الكبير</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">100</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-040" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-40">
+            <button class="add-btn" onclick="changeQty(40, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1135,7 +1337,9 @@
         <div class="prod-name">تيل فرامل احمر ٤٥٠ وات اصلي شركه ابو حواء</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">100</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-041" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-41">
+            <button class="add-btn" onclick="changeQty(41, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1155,7 +1359,9 @@
         <div class="prod-name">طقم ماستر فرامل باكم علوي يمين وشمال بمقابض فضية وحساسات (ماركة SAQ)</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">1,000</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-042" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-42">
+            <button class="add-btn" onclick="changeQty(42, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1175,7 +1381,9 @@
         <div class="prod-name">ماستر فرامل باكم علوي كامل بالمقبض الأسود وحساس الفرامل (ماركة QU / QO)</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">750</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-043" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-43">
+            <button class="add-btn" onclick="changeQty(43, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1195,7 +1403,9 @@
         <div class="prod-name">طقم فرامل شمال ويمين شركه ٤٥٠ وات</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">200</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-044" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-44">
+            <button class="add-btn" onclick="changeQty(44, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1215,7 +1425,9 @@
         <div class="prod-name">طقم مقابض فرامل عادة (واير) معدن أسود بحساسات فصل كهرباء</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">150</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-045" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-45">
+            <button class="add-btn" onclick="changeQty(45, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1235,7 +1447,9 @@
         <div class="prod-name">ذراع (يد) فرامل فردي معدن أسود</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">100</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-046" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-46">
+            <button class="add-btn" onclick="changeQty(46, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1255,7 +1469,9 @@
         <div class="prod-name">وش تيل خلفي ٤٥٠ وات</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">300</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-047" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-47">
+            <button class="add-btn" onclick="changeQty(47, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1275,7 +1491,9 @@
         <div class="prod-name">وش تيل امامي ٤٥٠ وات</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">250</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-048" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-48">
+            <button class="add-btn" onclick="changeQty(48, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1295,7 +1513,9 @@
         <div class="prod-name">طنبورة (ديسك) فرامل خلفية - جولدن كيت (APO - GOLDEN KEET)</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">450</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-049" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-49">
+            <button class="add-btn" onclick="changeQty(49, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1315,7 +1535,9 @@
         <div class="prod-name">طقم سويتش (حساس) فرامل بالكابل</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">70</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-050" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-50">
+            <button class="add-btn" onclick="changeQty(50, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1335,7 +1557,9 @@
         <div class="prod-name">سلك (واير) فرامل خلفي سكوتر كهربائي - طول 2.2 متر (6.0x2.0)</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">200</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-051" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-51">
+            <button class="add-btn" onclick="changeQty(51, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1355,7 +1579,9 @@
         <div class="prod-name">قفل فرامل عجل خلفي دائري بالمفتاح (SSLB100)</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">350</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-052" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-52">
+            <button class="add-btn" onclick="changeQty(52, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1375,7 +1601,9 @@
         <div class="prod-name">دفيرة اسكوتر فيجوري</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">500</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-053" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-53">
+            <button class="add-btn" onclick="changeQty(53, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1395,7 +1623,9 @@
         <div class="prod-name">كبل اسكوتر اكس رود و كيت اسود</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">650</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-054" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-54">
+            <button class="add-btn" onclick="changeQty(54, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1415,7 +1645,9 @@
         <div class="prod-name">كبل اسكوتر اكس رود وكيت برتقالى</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">850</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-055" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-55">
+            <button class="add-btn" onclick="changeQty(55, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1435,7 +1667,9 @@
         <div class="prod-name">كبل ماتور برتقالي ٤٥٠ الجندي</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">250</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-056" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-56">
+            <button class="add-btn" onclick="changeQty(56, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1455,7 +1689,9 @@
         <div class="prod-name">وصلة ضفيرة سلك حساسات موتور/كونترولر بفيش بيضاء متعددة الأطراف</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">100</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-057" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-57">
+            <button class="add-btn" onclick="changeQty(57, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1475,7 +1711,9 @@
         <div class="prod-name">وصله شاحن اسكوتر كيت</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">400</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-058" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-58">
+            <button class="add-btn" onclick="changeQty(58, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1495,7 +1733,9 @@
         <div class="prod-name">كابل شحن بطارية ليثيوم برتقالي بفيشة أندرسون وفيشة دائرية زرقاء (الجندي - KEET-EV 9403)</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">600</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-059" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-59">
+            <button class="add-btn" onclick="changeQty(59, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1515,7 +1755,9 @@
         <div class="prod-name">كبل بطارية اسكوتر شارك</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">700</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-060" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-60">
+            <button class="add-btn" onclick="changeQty(60, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1535,7 +1777,9 @@
         <div class="prod-name">كابل شحن بطارية مجدول (أسودxأحمر) بفيشة زاوية رأس أبيض وأطراف عروة</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">350</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-061" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-61">
+            <button class="add-btn" onclick="changeQty(61, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1555,7 +1799,9 @@
         <div class="prod-name">كابل شحن برتقالي بفيشة زاوية شفافة (سلك معزول 2x4 مم2)</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">300</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-062" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-62">
+            <button class="add-btn" onclick="changeQty(62, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1575,7 +1821,9 @@
         <div class="prod-name">كابل توصيل شحن/بطارية من فيشة أندرسون (Anderson 50A) إلى فيشة 3 بن زاوية</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">300</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-063" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-63">
+            <button class="add-btn" onclick="changeQty(63, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1595,7 +1843,9 @@
         <div class="prod-name">فيشة بطارية أندرسون (Anderson 50A) رمادية بكابلين سميكين للتوصيل المباشر</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">300</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-064" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-64">
+            <button class="add-btn" onclick="changeQty(64, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1615,7 +1865,9 @@
         <div class="prod-name">وصله بطارية ليد اسيد</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">25</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-065" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-65">
+            <button class="add-btn" onclick="changeQty(65, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1635,7 +1887,9 @@
         <div class="prod-name">سوكت البطارية الكواي بي الزرقاء</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">350</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-066" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-66">
+            <button class="add-btn" onclick="changeQty(66, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1655,7 +1909,9 @@
         <div class="prod-name">سوكت شحن 3 بن بغطاء قلاب مع كابل ينتهي بفيشة أندرسون (Anderson 50A)</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">350</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-067" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-67">
+            <button class="add-btn" onclick="changeQty(67, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1675,7 +1931,9 @@
         <div class="prod-name">أدابتور (محول شحن مدمج) من سوكت 3 بن إلى فيشة أندرسون (Anderson 50-PZ)</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">120</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-068" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-68">
+            <button class="add-btn" onclick="changeQty(68, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1695,7 +1953,9 @@
         <div class="prod-name">سوكت نتايه بطاريه كيت</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">200</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-069" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-69">
+            <button class="add-btn" onclick="changeQty(69, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1715,7 +1975,9 @@
         <div class="prod-name">سوكت بطاريه اسكوتر شارك</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">250</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-070" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-70">
+            <button class="add-btn" onclick="changeQty(70, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1735,7 +1997,9 @@
         <div class="prod-name">سوكت شحن اسكوتر كواي بي</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">200</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-071" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-71">
+            <button class="add-btn" onclick="changeQty(71, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1755,7 +2019,9 @@
         <div class="prod-name">سوكيت شحن سكوتر كهربائي 3 طرف برتقالي بغطاء شفاف وأطراف عروة</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">150</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-072" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-72">
+            <button class="add-btn" onclick="changeQty(72, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1775,7 +2041,9 @@
         <div class="prod-name">سوكيت شحن سكوتر كهربائي 3 طرف أسود بغطاء حماية وأطراف عروة</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">100</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-073" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-73">
+            <button class="add-btn" onclick="changeQty(73, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1795,7 +2063,9 @@
         <div class="prod-name">سوكيت شحن سكوتر كهربائي 3 طرف أسود بغطاء حماية وفيشة توصيل بيضاء</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">100</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-074" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-74">
+            <button class="add-btn" onclick="changeQty(74, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1815,7 +2085,9 @@
         <div class="prod-name">كونتكت تشغيل اسكوتر f25</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">650</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-075" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-75">
+            <button class="add-btn" onclick="changeQty(75, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1835,7 +2107,9 @@
         <div class="prod-name">كونتكت تشغيل اسكوتر كيت</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">650</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-076" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-76">
+            <button class="add-btn" onclick="changeQty(76, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1855,7 +2129,9 @@
         <div class="prod-name">طبلة كونتاكت سكوتر كهربائي بقفل رقبة ومفتاحين (SUTIAN) لسكوتر فولت واي ونيكسون</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">650</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-077" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-77">
+            <button class="add-btn" onclick="changeQty(77, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1875,7 +2151,9 @@
         <div class="prod-name">كونتكت اسكوتر ٤٥٠ وات</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">125</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-078" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-78">
+            <button class="add-btn" onclick="changeQty(78, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1895,7 +2173,9 @@
         <div class="prod-name">مفتاح قاطع أوتوماتيك كيت ليثيوم اصلي شركه ابو حواء</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">125</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-079" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-79">
+            <button class="add-btn" onclick="changeQty(79, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1915,7 +2195,9 @@
         <div class="prod-name">جهاز انذار اسكوتر كيت اصلي شركة ابو حواء</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">500</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-080" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-80">
+            <button class="add-btn" onclick="changeQty(80, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1935,7 +2217,9 @@
         <div class="prod-name">جهاز إنذار ضد السرقة بالريموت للسكوتر الكهربائي 48V-72V (ماركة Qida)</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">200</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-081" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-81">
+            <button class="add-btn" onclick="changeQty(81, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1955,7 +2239,9 @@
         <div class="prod-name">سماعه تشتغل علي اسكوتر ٤٥٠ وات كواي او فيجوري</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">350</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-082" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-82">
+            <button class="add-btn" onclick="changeQty(82, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1975,7 +2261,9 @@
         <div class="prod-name">كلاكس اسكوتر ٤٥٠ وات</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">120</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-083" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-83">
+            <button class="add-btn" onclick="changeQty(83, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1995,7 +2283,9 @@
         <div class="prod-name">فليشر إشارات كيت ليثيوم اصلي شركه ابو حواء</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">100</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-084" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-84">
+            <button class="add-btn" onclick="changeQty(84, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -2015,7 +2305,9 @@
         <div class="prod-name">شاشه اسكوتر كواي كيت</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">1,100</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-085" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-85">
+            <button class="add-btn" onclick="changeQty(85, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -2035,7 +2327,9 @@
         <div class="prod-name">شاشه ديمورا</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">800</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-086" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-86">
+            <button class="add-btn" onclick="changeQty(86, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -2055,7 +2349,9 @@
         <div class="prod-name">شاشه سمبا</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">750</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-087" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-87">
+            <button class="add-btn" onclick="changeQty(87, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -2075,7 +2371,9 @@
         <div class="prod-name">اسكرينه اكس رود</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">1,000</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-088" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-88">
+            <button class="add-btn" onclick="changeQty(88, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -2095,7 +2393,9 @@
         <div class="prod-name">فانوس أمامي دائري LED بعدسة داخلية وحلقة إضاءة نهارية (Halo Ring)</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">450</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-089" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-89">
+            <button class="add-btn" onclick="changeQty(89, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -2115,7 +2415,9 @@
         <div class="prod-name">فانوس خلفي كواي بي</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">250</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-090" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-90">
+            <button class="add-btn" onclick="changeQty(90, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -2135,7 +2437,9 @@
         <div class="prod-name">طقم اشارة اسكوتر كواي كيت</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">500</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-091" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-91">
+            <button class="add-btn" onclick="changeQty(91, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -2155,7 +2459,9 @@
         <div class="prod-name">طقم اشارة اكس رود</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">450</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-092" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-92">
+            <button class="add-btn" onclick="changeQty(92, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -2175,7 +2481,9 @@
         <div class="prod-name">طقم اشارة f25</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">300</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-093" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-93">
+            <button class="add-btn" onclick="changeQty(93, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -2195,7 +2503,9 @@
         <div class="prod-name">طقم إشارات يمين وشمال سكوتر مورا (HMA / BENLG - MORA)</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">125</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-094" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-94">
+            <button class="add-btn" onclick="changeQty(94, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -2215,7 +2525,9 @@
         <div class="prod-name">كاوتش خارجي مقاس ١٠/٣٠٠ براميدز</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">460</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-095" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-95">
+            <button class="add-btn" onclick="changeQty(95, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -2235,7 +2547,9 @@
         <div class="prod-name">جنط 12 امامي ألومنيوم سبور اسود</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">1,600</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-096" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-96">
+            <button class="add-btn" onclick="changeQty(96, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -2255,7 +2569,9 @@
         <div class="prod-name">جنط امامي ألومنيوم ٤٥٠ وات</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">350</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-097" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-97">
+            <button class="add-btn" onclick="changeQty(97, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -2275,7 +2591,9 @@
         <div class="prod-name">فرش f25</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">2,500</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-098" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-98">
+            <button class="add-btn" onclick="changeQty(98, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -2295,7 +2613,9 @@
         <div class="prod-name">فرش كواي بي وفلورا</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">650</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-099" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-99">
+            <button class="add-btn" onclick="changeQty(99, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -2315,7 +2635,9 @@
         <div class="prod-name">طقم مساعدين خلفي الجندي</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">350</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-100" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-100">
+            <button class="add-btn" onclick="changeQty(100, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -2335,7 +2657,9 @@
         <div class="prod-name">رقبه ٤٥٠ وات</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">225</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-101" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-101">
+            <button class="add-btn" onclick="changeQty(101, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -2355,7 +2679,9 @@
         <div class="prod-name">طقم ظرف اسكوتر كبير اصلي شركه ابو حواء</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">450</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-102" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-102">
+            <button class="add-btn" onclick="changeQty(102, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -2375,7 +2701,9 @@
         <div class="prod-name">طقم بلي رقبة جادون (أقفاص رولمان بلي)</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">20</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-103" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-103">
+            <button class="add-btn" onclick="changeQty(103, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -2395,7 +2723,9 @@
         <div class="prod-name">طقم ظرف ٤٥٠ وات مستورد</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">75</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-104" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-104">
+            <button class="add-btn" onclick="changeQty(104, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -2415,7 +2745,9 @@
         <div class="prod-name">صدر كواي بي ٤٥٠ وات</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">600</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-105" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-105">
+            <button class="add-btn" onclick="changeQty(105, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -2435,7 +2767,9 @@
         <div class="prod-name">صدر فيجوري ٤٥٠ وات</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">350</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-106" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-106">
+            <button class="add-btn" onclick="changeQty(106, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -2455,7 +2789,9 @@
         <div class="prod-name">رفرف أمامي بلاستيك متاح ٥ الوان ضد الكسر</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">275</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-107" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-107">
+            <button class="add-btn" onclick="changeQty(107, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -2475,7 +2811,9 @@
         <div class="prod-name">مسند ظهر كرسي خلفي لسكوتر كهربائي بحامل حديد (أحمر / أبيض / أسود)</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">350</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-108" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-108">
+            <button class="add-btn" onclick="changeQty(108, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -2495,7 +2833,9 @@
         <div class="prod-name">طقم دواسات أقدام معدن (HAWA - KEET VR200T)</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">450</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-109" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-109">
+            <button class="add-btn" onclick="changeQty(109, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -2515,7 +2855,9 @@
         <div class="prod-name">طقم دواسات ٦٥٠ وات</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">200</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-110" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-110">
+            <button class="add-btn" onclick="changeQty(110, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -2535,7 +2877,9 @@
         <div class="prod-name">دواسة امامي ٤٥٠ وات</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">125</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-111" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-111">
+            <button class="add-btn" onclick="changeQty(111, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -2555,7 +2899,9 @@
         <div class="prod-name">طقم دواسات خلفي حديد وي بلاستيك</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">225</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-112" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-112">
+            <button class="add-btn" onclick="changeQty(112, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -2575,7 +2921,9 @@
         <div class="prod-name">حماله نص معدن نيكل ٤٥٠ وات</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">200</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-113" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-113">
+            <button class="add-btn" onclick="changeQty(113, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -2595,7 +2943,9 @@
         <div class="prod-name">سنادة جانبية (حمالة جنب) سكوتر كهربائي مقاس 16 بوصة بالسوستة والمسمار</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">80</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-114" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-114">
+            <button class="add-btn" onclick="changeQty(114, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -2615,7 +2965,9 @@
         <div class="prod-name">سوستة حمالة (سنتر / جنب) حديد مجلفن</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">15</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-115" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-115">
+            <button class="add-btn" onclick="changeQty(115, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -2635,7 +2987,9 @@
         <div class="prod-name">حامل موبايل للسكوتر والموتوسيكل (يركب على المراية)</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">150</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-116" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-116">
+            <button class="add-btn" onclick="changeQty(116, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -2655,7 +3009,9 @@
         <div class="prod-name">كبل اكس رود واسكيلر ٣٠٠٠ وات</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">1,700</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-117" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-117">
+            <button class="add-btn" onclick="changeQty(117, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -2675,7 +3031,9 @@
         <div class="prod-name">سوكت بطارية اكس رود واسكيلر ٣٠٠٠ وات</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">1,000</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-118" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-118">
+            <button class="add-btn" onclick="changeQty(118, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -2695,7 +3053,9 @@
         <div class="prod-name">كاوتش ١٤/٢٥٠ اسكوتر كواي بي / فيجوري</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">400</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-119" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-119">
+            <button class="add-btn" onclick="changeQty(119, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -2715,7 +3075,9 @@
         <div class="prod-name">بطارية ١٢/٢٠</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">1,700</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-120" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-120">
+            <button class="add-btn" onclick="changeQty(120, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -2735,12 +3097,21 @@
         <div class="prod-name">بطارية ١٢/٢٥</div>
         <div class="card-bottom">
           <div class="price-box">السعر <span class="ltr">2,000</span> ج.م</div>
-          <a class="wa-btn" href="https://wa.me/201091862828?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20SM-121" target="_blank">اطلب واتساب</a>
+          <div class="qty-slot" id="slot-121">
+            <button class="add-btn" onclick="changeQty(121, 1)">+ أضف للسلة</button>
+          </div>
         </div>
       </div>
     </div>
   </div>
 
+  <!-- Floating Cart Bar -->
+  <div class="cart-bar" id="cartBar">
+    <div class="cart-summary" id="cartSummary"></div>
+    <button class="cart-open-btn" onclick="openCart()">عرض السلة وإرسال الطلب</button>
+  </div>
+
+  <!-- Lightbox Zoom Modal -->
   <div class="modal-backdrop" id="zoomModal" onclick="if(event.target===this)closeZoom()">
     <div class="modal-box">
       <button class="modal-close" onclick="closeZoom()">✕</button>
@@ -2750,15 +3121,96 @@
         <div class="modal-title" id="mTitle"></div>
         <div class="modal-actions">
           <div class="modal-price" id="mPrice"></div>
-          <a class="modal-wa" id="mWa" href="#" target="_blank">اطلب عبر واتساب</a>
+          <div id="mSlot"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cart Review Modal -->
+  <div class="modal-backdrop" id="cartModal" onclick="if(event.target===this)closeCart()">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeCart()">✕</button>
+      <div class="cart-header">سلة الطلبات — اسكوتر مصر</div>
+      <div class="cart-items" id="cartItems"></div>
+      <div class="cart-form">
+        <input type="text" id="custName" placeholder="اسم العميل أو المحل (اختياري)">
+        <input type="text" id="custNote" placeholder="العنوان أو أي ملاحظات (اختياري)">
+      </div>
+      <div class="cart-footer">
+        <div class="cart-total-line">
+          <span>الإجمالي الكلي:</span>
+          <span id="cartTotalTxt">0 ج.م</span>
+        </div>
+        <div class="cart-btns">
+          <button class="send-wa-btn" onclick="sendOrderWA()">إرسال الطلب عبر واتساب 💬</button>
+          <button class="clear-btn" onclick="clearCart()">مسح</button>
         </div>
       </div>
     </div>
   </div>
 
   <script>
-    const ITEMS = {"1": {"sku": "SM-001", "cat": "الشواحن ومحولات الفولت", "name": "شاحن اسكوتر كهربائي ليثيوم ٣٦ فولت ٢ امبير", "price": "650", "zoom": "https://lh3.googleusercontent.com/d/1EWo-jDSUM2RwG_zkxUGuFwpdqYlAr4dM=w1200", "img": "https://lh3.googleusercontent.com/d/1EWo-jDSUM2RwG_zkxUGuFwpdqYlAr4dM=w600"}, "2": {"sku": "SM-002", "cat": "الشواحن ومحولات الفولت", "name": "شاحن اسكوتر كهربائي ليثيوم كواي ٤٨ فولت ٣ امبير", "price": "950", "zoom": "https://lh3.googleusercontent.com/d/1gnnGo96Lscjkp-Jg1L_gttvtbhxTywDL=w1200", "img": "https://lh3.googleusercontent.com/d/1gnnGo96Lscjkp-Jg1L_gttvtbhxTywDL=w600"}, "3": {"sku": "SM-003", "cat": "الشواحن ومحولات الفولت", "name": "شاحن اسكوتر كهربائي ليثيوم فيجوري ٤٨ فولت ٣ امبير", "price": "750", "zoom": "https://lh3.googleusercontent.com/d/1MD5lAzluH5D1jJSt8oIy8BF6udiXhiAI=w1200", "img": "https://lh3.googleusercontent.com/d/1MD5lAzluH5D1jJSt8oIy8BF6udiXhiAI=w600"}, "4": {"sku": "SM-004", "cat": "الشواحن ومحولات الفولت", "name": "شاحن اسكوتر كهربائي ليثيوم الندي ٤٨ فولت ٤ امبير", "price": "750", "zoom": "https://lh3.googleusercontent.com/d/1GnM2P8mz9giGC1a2f8pxSoCuMBsm26u5=w1200", "img": "https://lh3.googleusercontent.com/d/1GnM2P8mz9giGC1a2f8pxSoCuMBsm26u5=w600"}, "5": {"sku": "SM-005", "cat": "الشواحن ومحولات الفولت", "name": "شاحن اسكوتر كهربائي ليثيوم ٦٠ فولت ٣ امبير", "price": "1,000", "zoom": "https://lh3.googleusercontent.com/d/1aYJA7swctcRi2LJekJxUXtGeyubqJ76M=w1200", "img": "https://lh3.googleusercontent.com/d/1aYJA7swctcRi2LJekJxUXtGeyubqJ76M=w600"}, "6": {"sku": "SM-006", "cat": "الشواحن ومحولات الفولت", "name": "شاحن اسكوتر كهربائي ليثيوم ٧٢ فولت ٥ امبير", "price": "1,350", "zoom": "https://lh3.googleusercontent.com/d/1Vwkzw2EsZLgAbTcNWe5mWtD7qdtyvq2Q=w1200", "img": "https://lh3.googleusercontent.com/d/1Vwkzw2EsZLgAbTcNWe5mWtD7qdtyvq2Q=w600"}, "7": {"sku": "SM-007", "cat": "الشواحن ومحولات الفولت", "name": "شاحن اسكوتر كبير اصلي شركه ابو حواء", "price": "3,500", "zoom": "https://lh3.googleusercontent.com/d/1xl9EvGp7YbLj4weehvNnlxLFfP6xMdWZ=w1200", "img": "https://lh3.googleusercontent.com/d/1xl9EvGp7YbLj4weehvNnlxLFfP6xMdWZ=w600"}, "8": {"sku": "SM-008", "cat": "الشواحن ومحولات الفولت", "name": "كونفرت اسكوتر كيت اصلي شركه ابو حواء", "price": "450", "zoom": "https://lh3.googleusercontent.com/d/1ktD4sVa-y18Pkhc8xmI7bBeMMIsrR0av=w1200", "img": "https://lh3.googleusercontent.com/d/1ktD4sVa-y18Pkhc8xmI7bBeMMIsrR0av=w600"}, "9": {"sku": "SM-009", "cat": "الشواحن ومحولات الفولت", "name": "محول جهد كهربائي (كونفرتر 12 فولت للأنوار والكلاكس) ألومنيوم مضلع", "price": "400", "zoom": "https://lh3.googleusercontent.com/d/1_wjz5Ej26pGWRtMQqk4wQVASdCL5bHwh=w1200", "img": "https://lh3.googleusercontent.com/d/1_wjz5Ej26pGWRtMQqk4wQVASdCL5bHwh=w600"}, "10": {"sku": "SM-010", "cat": "الشواحن ومحولات الفولت", "name": "محول فولت (كونفرتر) سكوتر كهربائي 30V-72V إلى 12V (Zhengbolong 0172)", "price": "300", "zoom": "https://lh3.googleusercontent.com/d/1o1q5cEPjf7V8_GzfliDr-9ckOKTFO_hi=w1200", "img": "https://lh3.googleusercontent.com/d/1o1q5cEPjf7V8_GzfliDr-9ckOKTFO_hi=w600"}, "11": {"sku": "SM-011", "cat": "الكنترولرات وحساسات الموتور", "name": "كنترولر ماكسيموس ليثيوم 3000W 72V", "price": "3,500", "zoom": "https://lh3.googleusercontent.com/d/1Yud9z9XIST9FB2hT4t7qaJ5PzSqfQw5_=w1200", "img": "https://lh3.googleusercontent.com/d/1Yud9z9XIST9FB2hT4t7qaJ5PzSqfQw5_=w600"}, "12": {"sku": "SM-012", "cat": "الكنترولرات وحساسات الموتور", "name": "كنترولر سكوتر كهربائي أحمر (ARAFAT FOC Sine Wave) 36V-72V (30A-39A)", "price": "3,000", "zoom": "https://lh3.googleusercontent.com/d/1ACc-Na5_wmDgxTGwBaq3w6lkHJ2rjUxv=w1200", "img": "https://lh3.googleusercontent.com/d/1ACc-Na5_wmDgxTGwBaq3w6lkHJ2rjUxv=w600"}, "13": {"sku": "SM-013", "cat": "الكنترولرات وحساسات الموتور", "name": "كنترولر سكوتر كهربائي (ALIHUBBU) 48V/60V/72V - قدرة 1500W - تيار 45A", "price": "3,000", "zoom": "https://lh3.googleusercontent.com/d/1nuBfJ7WRuXHVei0eewbvfzyJnqxf5ITC=w1200", "img": "https://lh3.googleusercontent.com/d/1nuBfJ7WRuXHVei0eewbvfzyJnqxf5ITC=w600"}, "14": {"sku": "SM-014", "cat": "الكنترولرات وحساسات الموتور", "name": "كنترولر ذكي بلوتوث (Lanling 5-in-1) 48V/60V/72V - 400W-1200W (20A-40A)", "price": "2,500", "zoom": "https://lh3.googleusercontent.com/d/1CWQqf6Gz_viihE3fbIN-EtnJUwUxeIYr=w1200", "img": "https://lh3.googleusercontent.com/d/1CWQqf6Gz_viihE3fbIN-EtnJUwUxeIYr=w600"}, "15": {"sku": "SM-015", "cat": "الكنترولرات وحساسات الموتور", "name": "كنترولر سكوتر كهربائي (Jingkuo Chaosuwang) 15 ترانزستور 48V/60V/72V - 800W-1200W - 50A", "price": "2,500", "zoom": "https://lh3.googleusercontent.com/d/13tfJ4rTdCJpq0oeN79xle11bbHtW6pQs=w1200", "img": "https://lh3.googleusercontent.com/d/13tfJ4rTdCJpq0oeN79xle11bbHtW6pQs=w600"}, "16": {"sku": "SM-016", "cat": "الكنترولرات وحساسات الموتور", "name": "كنترولر سكوتر كهربائي (KITE APO / SEMBA APO Sine Wave) 48V - تيار 24A (فيش مدمجة)", "price": "1,600", "zoom": "https://lh3.googleusercontent.com/d/196VQxJ40QW9Dji_oR506-382hM1VAFpn=w1200", "img": "https://lh3.googleusercontent.com/d/196VQxJ40QW9Dji_oR506-382hM1VAFpn=w600"}, "17": {"sku": "SM-017", "cat": "الكنترولرات وحساسات الموتور", "name": "كنترولر سكوتر كهربائي (ARAFAT SD) 48V/64V - قدرة 650W - تيار 32A (بضفيرة أسلاك)", "price": "1,000", "zoom": "https://lh3.googleusercontent.com/d/185D8YTU45tb05wLFnyriLO4QbK7etPNb=w1200", "img": "https://lh3.googleusercontent.com/d/185D8YTU45tb05wLFnyriLO4QbK7etPNb=w600"}, "18": {"sku": "SM-018", "cat": "الكنترولرات وحساسات الموتور", "name": "كنترولر سكوتر كهربائي (ARAFAT TD 9T) 48V/64V - قدرة 500W - تيار 27A (بضفيرة أسلاك)", "price": "950", "zoom": "https://lh3.googleusercontent.com/d/1s0eduPQ8tUzumq4h67XqovTeYCcKAlws=w1200", "img": "https://lh3.googleusercontent.com/d/1s0eduPQ8tUzumq4h67XqovTeYCcKAlws=w600"}, "19": {"sku": "SM-019", "cat": "الكنترولرات وحساسات الموتور", "name": "كنترول سمارت ٤٥٠ وات", "price": "750", "zoom": "https://lh3.googleusercontent.com/d/12ipHanohaaB3ErFDchaHcVXRPasqQE-H=w1200", "img": "https://lh3.googleusercontent.com/d/12ipHanohaaB3ErFDchaHcVXRPasqQE-H=w600"}, "20": {"sku": "SM-020", "cat": "الكنترولرات وحساسات الموتور", "name": "كنترولر سكوتر كهربائي (ARAFAT) 48V - قدرة 350W - تيار 18A (بضفيرة أسلاك)", "price": "650", "zoom": "https://lh3.googleusercontent.com/d/1PatrTJQV3IvFPJBfvPfwhpC9sV7HOYPb=w1200", "img": "https://lh3.googleusercontent.com/d/1PatrTJQV3IvFPJBfvPfwhpC9sV7HOYPb=w600"}, "21": {"sku": "SM-021", "cat": "الكنترولرات وحساسات الموتور", "name": "حساس ماتور ٦٥٠ وات", "price": "250", "zoom": "https://lh3.googleusercontent.com/d/1McSQuh-V7o9u8qN1ULpvDC74anuPhm0O=w1200", "img": "https://lh3.googleusercontent.com/d/1McSQuh-V7o9u8qN1ULpvDC74anuPhm0O=w600"}, "22": {"sku": "SM-022", "cat": "الكنترولرات وحساسات الموتور", "name": "حساس ماتور كواي ٤٥٠ وات", "price": "250", "zoom": "https://lh3.googleusercontent.com/d/1doKBo9htH2MWy6CYiKBByosTQ_OtSyaN=w1200", "img": "https://lh3.googleusercontent.com/d/1doKBo9htH2MWy6CYiKBByosTQ_OtSyaN=w600"}, "23": {"sku": "SM-023", "cat": "الكنترولرات وحساسات الموتور", "name": "جهاز فحص ومطابقة ضفيرة الموتور والكنترولر (Ebike Wiring Instrument)", "price": "800", "zoom": "https://lh3.googleusercontent.com/d/150b59V3YPDKnb8X67YesWYNTAT4ReEHE=w1200", "img": "https://lh3.googleusercontent.com/d/150b59V3YPDKnb8X67YesWYNTAT4ReEHE=w600"}, "24": {"sku": "SM-024", "cat": "الكنترولرات وحساسات الموتور", "name": "جهاز فحص أعطال السكوتر الكهربائي الشامل (WuAi / Bo Ai Zhi)", "price": "500", "zoom": "https://lh3.googleusercontent.com/d/1Azmxa5mcBy2wHjqQTBt9qvd177ThBQmI=w1200", "img": "https://lh3.googleusercontent.com/d/1Azmxa5mcBy2wHjqQTBt9qvd177ThBQmI=w600"}, "25": {"sku": "SM-025", "cat": "المقابض وكتل المفاتيح", "name": "طقم مقابض وكتل مفاتيح كامل (يمين وشمال) بأزرار P وR برتقالية و3 سرعات وانتظار", "price": "1,200", "zoom": "https://lh3.googleusercontent.com/d/1nowlVOr3j2P6D-1TcQ_fb1ekT6X00Rxk=w1200", "img": "https://lh3.googleusercontent.com/d/1nowlVOr3j2P6D-1TcQ_fb1ekT6X00Rxk=w600"}, "26": {"sku": "SM-026", "cat": "المقابض وكتل المفاتيح", "name": "طقم مقابض وكتل مفاتيح كامل (يمين وشمال) بأزرار P وR سوداء ومقابض فرامل", "price": "1,000", "zoom": "https://lh3.googleusercontent.com/d/1p8NBxBLsS8Em9MhFfuhKsoIb2lFFrf0G=w1200", "img": "https://lh3.googleusercontent.com/d/1p8NBxBLsS8Em9MhFfuhKsoIb2lFFrf0G=w600"}, "27": {"sku": "SM-027", "cat": "المقابض وكتل المفاتيح", "name": "طقم يمين وشمال ٢٠٠٠ وات", "price": "800", "zoom": "https://lh3.googleusercontent.com/d/1a8_JWrUD86SN8BhJfDzY5NX4zrKsPPkR=w1200", "img": "https://lh3.googleusercontent.com/d/1a8_JWrUD86SN8BhJfDzY5NX4zrKsPPkR=w600"}, "28": {"sku": "SM-028", "cat": "المقابض وكتل المفاتيح", "name": "مقبض كيت واكس رود وماكسيموس اصلي شركه", "price": "700", "zoom": "https://lh3.googleusercontent.com/d/1_bJN96Wqqll2I0csOZQXC2tkY1D-Q-Id=w1200", "img": "https://lh3.googleusercontent.com/d/1_bJN96Wqqll2I0csOZQXC2tkY1D-Q-Id=w600"}, "29": {"sku": "SM-029", "cat": "المقابض وكتل المفاتيح", "name": "كتله شمال كيت واكس رود وماكسيموس", "price": "550", "zoom": "https://lh3.googleusercontent.com/d/1wjGfRAnEmOE47BNdYw0BFCrICRUX5WXm=w1200", "img": "https://lh3.googleusercontent.com/d/1wjGfRAnEmOE47BNdYw0BFCrICRUX5WXm=w600"}, "30": {"sku": "SM-030", "cat": "المقابض وكتل المفاتيح", "name": "مقبض تزويد بشاشة ديجيتال بمستوى البطارية ومفتاح تشغيل", "price": "350", "zoom": "https://lh3.googleusercontent.com/d/1qKWMarGyhQt-S6-sLiYVRToZqJziCNdy=w1200", "img": "https://lh3.googleusercontent.com/d/1qKWMarGyhQt-S6-sLiYVRToZqJziCNdy=w600"}, "31": {"sku": "SM-031", "cat": "المقابض وكتل المفاتيح", "name": "مقبض تزويد ١٢٣ بي زرار انتظار", "price": "175", "zoom": "https://lh3.googleusercontent.com/d/13S4Mk5aKTP9UwXO_mQVwBqfjKyROXUtG=w1200", "img": "https://lh3.googleusercontent.com/d/13S4Mk5aKTP9UwXO_mQVwBqfjKyROXUtG=w600"}, "32": {"sku": "SM-032", "cat": "المقابض وكتل المفاتيح", "name": "مقبض تزويد 123 وباركينج", "price": "150", "zoom": "https://lh3.googleusercontent.com/d/1Jfls62G_ezLbFXLXrDSOJboKZNLmhC4H=w1200", "img": "https://lh3.googleusercontent.com/d/1Jfls62G_ezLbFXLXrDSOJboKZNLmhC4H=w600"}, "33": {"sku": "SM-033", "cat": "المقابض وكتل المفاتيح", "name": "مقبض تزويد 123", "price": "125", "zoom": "https://lh3.googleusercontent.com/d/1xXh5wh-3lo_M0JS5FjEwCmscEA16-2_Q=w1200", "img": "https://lh3.googleusercontent.com/d/1xXh5wh-3lo_M0JS5FjEwCmscEA16-2_Q=w600"}, "34": {"sku": "SM-034", "cat": "المقابض وكتل المفاتيح", "name": "مقبض تزويد 123", "price": "100", "zoom": "https://lh3.googleusercontent.com/d/1xXh5wh-3lo_M0JS5FjEwCmscEA16-2_Q=w1200", "img": "https://lh3.googleusercontent.com/d/1xXh5wh-3lo_M0JS5FjEwCmscEA16-2_Q=w600"}, "35": {"sku": "SM-035", "cat": "المقابض وكتل المفاتيح", "name": "مقبض ماجيك داخل الكتله كواي", "price": "200", "zoom": "https://lh3.googleusercontent.com/d/1q0bOSlAaYalxOjt7uHMJRZqOMLwbZDxY=w1200", "img": "https://lh3.googleusercontent.com/d/1q0bOSlAaYalxOjt7uHMJRZqOMLwbZDxY=w600"}, "36": {"sku": "SM-036", "cat": "المقابض وكتل المفاتيح", "name": "مقبض ماجيك داخل الكتله فيجوري", "price": "200", "zoom": "https://lh3.googleusercontent.com/d/1QVQqIB0Jk49Ac4LCOCToHcHyxsQh-3td=w1200", "img": "https://lh3.googleusercontent.com/d/1QVQqIB0Jk49Ac4LCOCToHcHyxsQh-3td=w600"}, "37": {"sku": "SM-037", "cat": "المقابض وكتل المفاتيح", "name": "مقبض ماجيك لطش", "price": "175", "zoom": "https://lh3.googleusercontent.com/d/1EgJejtsTb7DEts17JDxlxQMoje8NydNS=w1200", "img": "https://lh3.googleusercontent.com/d/1EgJejtsTb7DEts17JDxlxQMoje8NydNS=w600"}, "38": {"sku": "SM-038", "cat": "الفرامل والتيل والماستر", "name": "تيل فرامل ابو حوا ازرق", "price": "80", "zoom": "https://lh3.googleusercontent.com/d/1gSDDNqyFHR7wT4udnTReY41YQHWkirT0=w1200", "img": "https://lh3.googleusercontent.com/d/1gSDDNqyFHR7wT4udnTReY41YQHWkirT0=w600"}, "39": {"sku": "SM-039", "cat": "الفرامل والتيل والماستر", "name": "تيل فرامل باكم (ديسك) - توب حوا (TOP HAWA)", "price": "100", "zoom": "https://lh3.googleusercontent.com/d/1pK4J7lZB5ZBqgoOI-XVLdJ1sH6F2fqkm=w1200", "img": "https://lh3.googleusercontent.com/d/1pK4J7lZB5ZBqgoOI-XVLdJ1sH6F2fqkm=w600"}, "40": {"sku": "SM-040", "cat": "الفرامل والتيل والماستر", "name": "تيل فرامل ديسك الاسكوتر الكبير", "price": "100", "zoom": "https://lh3.googleusercontent.com/d/1TiOuUTc3GPMjSV6IoywVam-nhHCfdEz6=w1200", "img": "https://lh3.googleusercontent.com/d/1TiOuUTc3GPMjSV6IoywVam-nhHCfdEz6=w600"}, "41": {"sku": "SM-041", "cat": "الفرامل والتيل والماستر", "name": "تيل فرامل احمر ٤٥٠ وات اصلي شركه ابو حواء", "price": "100", "zoom": "https://lh3.googleusercontent.com/d/1z48c40lUBSTS-k8TMVV_jAGfCUwdqEjT=w1200", "img": "https://lh3.googleusercontent.com/d/1z48c40lUBSTS-k8TMVV_jAGfCUwdqEjT=w600"}, "42": {"sku": "SM-042", "cat": "الفرامل والتيل والماستر", "name": "طقم ماستر فرامل باكم علوي يمين وشمال بمقابض فضية وحساسات (ماركة SAQ)", "price": "1,000", "zoom": "https://lh3.googleusercontent.com/d/1ddJ3c_aeyj-vZIMFoWHZOs42f0us3Ahw=w1200", "img": "https://lh3.googleusercontent.com/d/1ddJ3c_aeyj-vZIMFoWHZOs42f0us3Ahw=w600"}, "43": {"sku": "SM-043", "cat": "الفرامل والتيل والماستر", "name": "ماستر فرامل باكم علوي كامل بالمقبض الأسود وحساس الفرامل (ماركة QU / QO)", "price": "750", "zoom": "https://lh3.googleusercontent.com/d/1NgJaOHkfEn4XOthoB2hR8G5dZuAqYAAj=w1200", "img": "https://lh3.googleusercontent.com/d/1NgJaOHkfEn4XOthoB2hR8G5dZuAqYAAj=w600"}, "44": {"sku": "SM-044", "cat": "الفرامل والتيل والماستر", "name": "طقم فرامل شمال ويمين شركه ٤٥٠ وات", "price": "200", "zoom": "https://lh3.googleusercontent.com/d/1cgxengMvMotEitlCVj4bE5knijTdbbJ-=w1200", "img": "https://lh3.googleusercontent.com/d/1cgxengMvMotEitlCVj4bE5knijTdbbJ-=w600"}, "45": {"sku": "SM-045", "cat": "الفرامل والتيل والماستر", "name": "طقم مقابض فرامل عادة (واير) معدن أسود بحساسات فصل كهرباء", "price": "150", "zoom": "https://lh3.googleusercontent.com/d/15akABL3q8Sgvh6bV6tAdmcQwjcfZ2Ip1=w1200", "img": "https://lh3.googleusercontent.com/d/15akABL3q8Sgvh6bV6tAdmcQwjcfZ2Ip1=w600"}, "46": {"sku": "SM-046", "cat": "الفرامل والتيل والماستر", "name": "ذراع (يد) فرامل فردي معدن أسود", "price": "100", "zoom": "https://lh3.googleusercontent.com/d/1Uu6jCxmQscH9sjpQXYKuo_1nQN1BZS5p=w1200", "img": "https://lh3.googleusercontent.com/d/1Uu6jCxmQscH9sjpQXYKuo_1nQN1BZS5p=w600"}, "47": {"sku": "SM-047", "cat": "الفرامل والتيل والماستر", "name": "وش تيل خلفي ٤٥٠ وات", "price": "300", "zoom": "https://lh3.googleusercontent.com/d/10ryX-F_HCOJs_belavfs-r3QuxVKUfTj=w1200", "img": "https://lh3.googleusercontent.com/d/10ryX-F_HCOJs_belavfs-r3QuxVKUfTj=w600"}, "48": {"sku": "SM-048", "cat": "الفرامل والتيل والماستر", "name": "وش تيل امامي ٤٥٠ وات", "price": "250", "zoom": "https://lh3.googleusercontent.com/d/1_I-mozLsMMAkMnFKpHjk64WFeYlXQYTh=w1200", "img": "https://lh3.googleusercontent.com/d/1_I-mozLsMMAkMnFKpHjk64WFeYlXQYTh=w600"}, "49": {"sku": "SM-049", "cat": "الفرامل والتيل والماستر", "name": "طنبورة (ديسك) فرامل خلفية - جولدن كيت (APO - GOLDEN KEET)", "price": "450", "zoom": "https://lh3.googleusercontent.com/d/1B_3DtqBd9GHtYv_9mdxxCgwW94wgsiUj=w1200", "img": "https://lh3.googleusercontent.com/d/1B_3DtqBd9GHtYv_9mdxxCgwW94wgsiUj=w600"}, "50": {"sku": "SM-050", "cat": "الفرامل والتيل والماستر", "name": "طقم سويتش (حساس) فرامل بالكابل", "price": "70", "zoom": "https://lh3.googleusercontent.com/d/1JPuv1FvlSExGWiYopda1SufvirCCrPAk=w1200", "img": "https://lh3.googleusercontent.com/d/1JPuv1FvlSExGWiYopda1SufvirCCrPAk=w600"}, "51": {"sku": "SM-051", "cat": "الفرامل والتيل والماستر", "name": "سلك (واير) فرامل خلفي سكوتر كهربائي - طول 2.2 متر (6.0x2.0)", "price": "200", "zoom": "https://lh3.googleusercontent.com/d/18i9lgWgzd074gZ_k5EzHWj1GUzpDikY-=w1200", "img": "https://lh3.googleusercontent.com/d/18i9lgWgzd074gZ_k5EzHWj1GUzpDikY-=w600"}, "52": {"sku": "SM-052", "cat": "الفرامل والتيل والماستر", "name": "قفل فرامل عجل خلفي دائري بالمفتاح (SSLB100)", "price": "350", "zoom": "https://lh3.googleusercontent.com/d/1I1goWSjeHjbXawcGSSSWf5cOGtE4DLmI=w1200", "img": "https://lh3.googleusercontent.com/d/1I1goWSjeHjbXawcGSSSWf5cOGtE4DLmI=w600"}, "53": {"sku": "SM-053", "cat": "الضفائر والكابلات وسوكتات الشحن", "name": "دفيرة اسكوتر فيجوري", "price": "500", "zoom": "https://lh3.googleusercontent.com/d/1m3XyfW3rayinYYUnK7qD9Dtnu8HcwWnU=w1200", "img": "https://lh3.googleusercontent.com/d/1m3XyfW3rayinYYUnK7qD9Dtnu8HcwWnU=w600"}, "54": {"sku": "SM-054", "cat": "الضفائر والكابلات وسوكتات الشحن", "name": "كبل اسكوتر اكس رود و كيت اسود", "price": "650", "zoom": "https://lh3.googleusercontent.com/d/17AxZW2G6G6b_9TKTXQAuxEQ0PEVgDn-B=w1200", "img": "https://lh3.googleusercontent.com/d/17AxZW2G6G6b_9TKTXQAuxEQ0PEVgDn-B=w600"}, "55": {"sku": "SM-055", "cat": "الضفائر والكابلات وسوكتات الشحن", "name": "كبل اسكوتر اكس رود وكيت برتقالى", "price": "850", "zoom": "https://lh3.googleusercontent.com/d/11HyuWKkeEbkfXtbayawMdz-W5Ijk5jiU=w1200", "img": "https://lh3.googleusercontent.com/d/11HyuWKkeEbkfXtbayawMdz-W5Ijk5jiU=w600"}, "56": {"sku": "SM-056", "cat": "الضفائر والكابلات وسوكتات الشحن", "name": "كبل ماتور برتقالي ٤٥٠ الجندي", "price": "250", "zoom": "https://lh3.googleusercontent.com/d/1Q5wuML1oMT7qqWyYvkEtbqbVCMM3cOj4=w1200", "img": "https://lh3.googleusercontent.com/d/1Q5wuML1oMT7qqWyYvkEtbqbVCMM3cOj4=w600"}, "57": {"sku": "SM-057", "cat": "الضفائر والكابلات وسوكتات الشحن", "name": "وصلة ضفيرة سلك حساسات موتور/كونترولر بفيش بيضاء متعددة الأطراف", "price": "100", "zoom": "https://lh3.googleusercontent.com/d/1Ix35mRqKBo7EzXUwIkcjNBXFe-bljhte=w1200", "img": "https://lh3.googleusercontent.com/d/1Ix35mRqKBo7EzXUwIkcjNBXFe-bljhte=w600"}, "58": {"sku": "SM-058", "cat": "الضفائر والكابلات وسوكتات الشحن", "name": "وصله شاحن اسكوتر كيت", "price": "400", "zoom": "https://lh3.googleusercontent.com/d/16YNiodmJ-e7jy79BjfAUXCq_vDeFYLn4=w1200", "img": "https://lh3.googleusercontent.com/d/16YNiodmJ-e7jy79BjfAUXCq_vDeFYLn4=w600"}, "59": {"sku": "SM-059", "cat": "الضفائر والكابلات وسوكتات الشحن", "name": "كابل شحن بطارية ليثيوم برتقالي بفيشة أندرسون وفيشة دائرية زرقاء (الجندي - KEET-EV 9403)", "price": "600", "zoom": "https://lh3.googleusercontent.com/d/1Uko7-cAv0FAgl8FkjR5KaeWsIyD_vhAp=w1200", "img": "https://lh3.googleusercontent.com/d/1Uko7-cAv0FAgl8FkjR5KaeWsIyD_vhAp=w600"}, "60": {"sku": "SM-060", "cat": "الضفائر والكابلات وسوكتات الشحن", "name": "كبل بطارية اسكوتر شارك", "price": "700", "zoom": "https://lh3.googleusercontent.com/d/1CPgPBnNB2b97C-1_UMC9rPtDFYD7Uo5-=w1200", "img": "https://lh3.googleusercontent.com/d/1CPgPBnNB2b97C-1_UMC9rPtDFYD7Uo5-=w600"}, "61": {"sku": "SM-061", "cat": "الضفائر والكابلات وسوكتات الشحن", "name": "كابل شحن بطارية مجدول (أسودxأحمر) بفيشة زاوية رأس أبيض وأطراف عروة", "price": "350", "zoom": "https://lh3.googleusercontent.com/d/1dKSwP1iAyRDZTvpWJhMy7G72VNGACg_J=w1200", "img": "https://lh3.googleusercontent.com/d/1dKSwP1iAyRDZTvpWJhMy7G72VNGACg_J=w600"}, "62": {"sku": "SM-062", "cat": "الضفائر والكابلات وسوكتات الشحن", "name": "كابل شحن برتقالي بفيشة زاوية شفافة (سلك معزول 2x4 مم2)", "price": "300", "zoom": "https://lh3.googleusercontent.com/d/1HjItzlEyuoXJF4xRl0GIYtOxST-JXtBM=w1200", "img": "https://lh3.googleusercontent.com/d/1HjItzlEyuoXJF4xRl0GIYtOxST-JXtBM=w600"}, "63": {"sku": "SM-063", "cat": "الضفائر والكابلات وسوكتات الشحن", "name": "كابل توصيل شحن/بطارية من فيشة أندرسون (Anderson 50A) إلى فيشة 3 بن زاوية", "price": "300", "zoom": "https://lh3.googleusercontent.com/d/1PlQO_xH0qo5wEAhY3fzwPOSjjyt_XZb5=w1200", "img": "https://lh3.googleusercontent.com/d/1PlQO_xH0qo5wEAhY3fzwPOSjjyt_XZb5=w600"}, "64": {"sku": "SM-064", "cat": "الضفائر والكابلات وسوكتات الشحن", "name": "فيشة بطارية أندرسون (Anderson 50A) رمادية بكابلين سميكين للتوصيل المباشر", "price": "300", "zoom": "https://lh3.googleusercontent.com/d/16R0xeqvk4wZabRia68y6WuP-3FEqYD93=w1200", "img": "https://lh3.googleusercontent.com/d/16R0xeqvk4wZabRia68y6WuP-3FEqYD93=w600"}, "65": {"sku": "SM-065", "cat": "الضفائر والكابلات وسوكتات الشحن", "name": "وصله بطارية ليد اسيد", "price": "25", "zoom": "https://lh3.googleusercontent.com/d/1dVmROoxNlkSxtOOkUAlM1zjNjzkYLzpT=w1200", "img": "https://lh3.googleusercontent.com/d/1dVmROoxNlkSxtOOkUAlM1zjNjzkYLzpT=w600"}, "66": {"sku": "SM-066", "cat": "الضفائر والكابلات وسوكتات الشحن", "name": "سوكت البطارية الكواي بي الزرقاء", "price": "350", "zoom": "https://lh3.googleusercontent.com/d/1MDd5BwmsJgNhhyiQs0Hj-WACNwibqfJK=w1200", "img": "https://lh3.googleusercontent.com/d/1MDd5BwmsJgNhhyiQs0Hj-WACNwibqfJK=w600"}, "67": {"sku": "SM-067", "cat": "الضفائر والكابلات وسوكتات الشحن", "name": "سوكت شحن 3 بن بغطاء قلاب مع كابل ينتهي بفيشة أندرسون (Anderson 50A)", "price": "350", "zoom": "https://lh3.googleusercontent.com/d/1WTeCqJfHJjASHPnlLT6389ugbk0bUTJI=w1200", "img": "https://lh3.googleusercontent.com/d/1WTeCqJfHJjASHPnlLT6389ugbk0bUTJI=w600"}, "68": {"sku": "SM-068", "cat": "الضفائر والكابلات وسوكتات الشحن", "name": "أدابتور (محول شحن مدمج) من سوكت 3 بن إلى فيشة أندرسون (Anderson 50-PZ)", "price": "120", "zoom": "https://lh3.googleusercontent.com/d/1qwFMGoxjbnkztjjDv6MIW9h6wqmefth0=w1200", "img": "https://lh3.googleusercontent.com/d/1qwFMGoxjbnkztjjDv6MIW9h6wqmefth0=w600"}, "69": {"sku": "SM-069", "cat": "الضفائر والكابلات وسوكتات الشحن", "name": "سوكت نتايه بطاريه كيت", "price": "200", "zoom": "https://lh3.googleusercontent.com/d/1y6__4CDvi2GXRjpFSv8X2QO_k3IUk_tQ=w1200", "img": "https://lh3.googleusercontent.com/d/1y6__4CDvi2GXRjpFSv8X2QO_k3IUk_tQ=w600"}, "70": {"sku": "SM-070", "cat": "الضفائر والكابلات وسوكتات الشحن", "name": "سوكت بطاريه اسكوتر شارك", "price": "250", "zoom": "https://lh3.googleusercontent.com/d/1MfPx5KKHVIQgdvfpXMC4GWmFTTMChQPJ=w1200", "img": "https://lh3.googleusercontent.com/d/1MfPx5KKHVIQgdvfpXMC4GWmFTTMChQPJ=w600"}, "71": {"sku": "SM-071", "cat": "الضفائر والكابلات وسوكتات الشحن", "name": "سوكت شحن اسكوتر كواي بي", "price": "200", "zoom": "https://lh3.googleusercontent.com/d/1Asj-LE0shomow4RLvGBEChfzhw1_8FyV=w1200", "img": "https://lh3.googleusercontent.com/d/1Asj-LE0shomow4RLvGBEChfzhw1_8FyV=w600"}, "72": {"sku": "SM-072", "cat": "الضفائر والكابلات وسوكتات الشحن", "name": "سوكيت شحن سكوتر كهربائي 3 طرف برتقالي بغطاء شفاف وأطراف عروة", "price": "150", "zoom": "https://lh3.googleusercontent.com/d/1GpGt7VV-mwTfuxyCEM_av-Lcaea0-DML=w1200", "img": "https://lh3.googleusercontent.com/d/1GpGt7VV-mwTfuxyCEM_av-Lcaea0-DML=w600"}, "73": {"sku": "SM-073", "cat": "الضفائر والكابلات وسوكتات الشحن", "name": "سوكيت شحن سكوتر كهربائي 3 طرف أسود بغطاء حماية وأطراف عروة", "price": "100", "zoom": "https://lh3.googleusercontent.com/d/1mE7ZvF8kmIjTKSj-vOhWRpHjyJGU0Bwj=w1200", "img": "https://lh3.googleusercontent.com/d/1mE7ZvF8kmIjTKSj-vOhWRpHjyJGU0Bwj=w600"}, "74": {"sku": "SM-074", "cat": "الضفائر والكابلات وسوكتات الشحن", "name": "سوكيت شحن سكوتر كهربائي 3 طرف أسود بغطاء حماية وفيشة توصيل بيضاء", "price": "100", "zoom": "https://lh3.googleusercontent.com/d/1OQjFpC8E7qeMr6zEUJZnQ7GCm5HmeOeI=w1200", "img": "https://lh3.googleusercontent.com/d/1OQjFpC8E7qeMr6zEUJZnQ7GCm5HmeOeI=w600"}, "75": {"sku": "SM-075", "cat": "الكونتاكت والعدادات والإضاءة", "name": "كونتكت تشغيل اسكوتر f25", "price": "650", "zoom": "https://lh3.googleusercontent.com/d/1DKY9XnkmqPVF8aOuF9wC-0XGOjmxb6kR=w1200", "img": "https://lh3.googleusercontent.com/d/1DKY9XnkmqPVF8aOuF9wC-0XGOjmxb6kR=w600"}, "76": {"sku": "SM-076", "cat": "الكونتاكت والعدادات والإضاءة", "name": "كونتكت تشغيل اسكوتر كيت", "price": "650", "zoom": "https://lh3.googleusercontent.com/d/10Gbq0Hp5sCl-lGNn9juo3KKUBgI8zpmb=w1200", "img": "https://lh3.googleusercontent.com/d/10Gbq0Hp5sCl-lGNn9juo3KKUBgI8zpmb=w600"}, "77": {"sku": "SM-077", "cat": "الكونتاكت والعدادات والإضاءة", "name": "طبلة كونتاكت سكوتر كهربائي بقفل رقبة ومفتاحين (SUTIAN) لسكوتر فولت واي ونيكسون", "price": "650", "zoom": "https://lh3.googleusercontent.com/d/1-5Ut17LcKEXRR_oVu4l5IM2qdl4hf0IL=w1200", "img": "https://lh3.googleusercontent.com/d/1-5Ut17LcKEXRR_oVu4l5IM2qdl4hf0IL=w600"}, "78": {"sku": "SM-078", "cat": "الكونتاكت والعدادات والإضاءة", "name": "كونتكت اسكوتر ٤٥٠ وات", "price": "125", "zoom": "https://lh3.googleusercontent.com/d/1gfp19ONWnPWy8bCO7baKsQSi9F2mXrIM=w1200", "img": "https://lh3.googleusercontent.com/d/1gfp19ONWnPWy8bCO7baKsQSi9F2mXrIM=w600"}, "79": {"sku": "SM-079", "cat": "الكونتاكت والعدادات والإضاءة", "name": "مفتاح قاطع أوتوماتيك كيت ليثيوم اصلي شركه ابو حواء", "price": "125", "zoom": "https://lh3.googleusercontent.com/d/1Hk300IaV9AwgUyDjPeMHST-ClP38dJEr=w1200", "img": "https://lh3.googleusercontent.com/d/1Hk300IaV9AwgUyDjPeMHST-ClP38dJEr=w600"}, "80": {"sku": "SM-080", "cat": "الكونتاكت والعدادات والإضاءة", "name": "جهاز انذار اسكوتر كيت اصلي شركة ابو حواء", "price": "500", "zoom": "https://lh3.googleusercontent.com/d/1O3Qy9ENaIheArP9tUB1AHRZ4o3cXJVpp=w1200", "img": "https://lh3.googleusercontent.com/d/1O3Qy9ENaIheArP9tUB1AHRZ4o3cXJVpp=w600"}, "81": {"sku": "SM-081", "cat": "الكونتاكت والعدادات والإضاءة", "name": "جهاز إنذار ضد السرقة بالريموت للسكوتر الكهربائي 48V-72V (ماركة Qida)", "price": "200", "zoom": "https://lh3.googleusercontent.com/d/1xPlrI-XtuB_JOaDBusDosWaejmrACKsa=w1200", "img": "https://lh3.googleusercontent.com/d/1xPlrI-XtuB_JOaDBusDosWaejmrACKsa=w600"}, "82": {"sku": "SM-082", "cat": "الكونتاكت والعدادات والإضاءة", "name": "سماعه تشتغل علي اسكوتر ٤٥٠ وات كواي او فيجوري", "price": "350", "zoom": "https://lh3.googleusercontent.com/d/1ooliqmO9HuHXPo8C1JlXV9G0Ji98CFpP=w1200", "img": "https://lh3.googleusercontent.com/d/1ooliqmO9HuHXPo8C1JlXV9G0Ji98CFpP=w600"}, "83": {"sku": "SM-083", "cat": "الكونتاكت والعدادات والإضاءة", "name": "كلاكس اسكوتر ٤٥٠ وات", "price": "120", "zoom": "https://lh3.googleusercontent.com/d/1YLgPy3_W5xyapxmzknGNL6ii_i_LJ49E=w1200", "img": "https://lh3.googleusercontent.com/d/1YLgPy3_W5xyapxmzknGNL6ii_i_LJ49E=w600"}, "84": {"sku": "SM-084", "cat": "الكونتاكت والعدادات والإضاءة", "name": "فليشر إشارات كيت ليثيوم اصلي شركه ابو حواء", "price": "100", "zoom": "https://lh3.googleusercontent.com/d/1H64PZFW3DMi4eP445rdtqRuuxqzeeh7f=w1200", "img": "https://lh3.googleusercontent.com/d/1H64PZFW3DMi4eP445rdtqRuuxqzeeh7f=w600"}, "85": {"sku": "SM-085", "cat": "الكونتاكت والعدادات والإضاءة", "name": "شاشه اسكوتر كواي كيت", "price": "1,100", "zoom": "https://lh3.googleusercontent.com/d/1JiQfih8DzxaHj_cgs9HiKFjsj46DTpQ9=w1200", "img": "https://lh3.googleusercontent.com/d/1JiQfih8DzxaHj_cgs9HiKFjsj46DTpQ9=w600"}, "86": {"sku": "SM-086", "cat": "الكونتاكت والعدادات والإضاءة", "name": "شاشه ديمورا", "price": "800", "zoom": "https://lh3.googleusercontent.com/d/1wKoM6XJKeWVnw45IgILlDmYaXIBajx9K=w1200", "img": "https://lh3.googleusercontent.com/d/1wKoM6XJKeWVnw45IgILlDmYaXIBajx9K=w600"}, "87": {"sku": "SM-087", "cat": "الكونتاكت والعدادات والإضاءة", "name": "شاشه سمبا", "price": "750", "zoom": "https://lh3.googleusercontent.com/d/1JBAb_arYIo-vwX7EzwhHJA7f8ewDzh5U=w1200", "img": "https://lh3.googleusercontent.com/d/1JBAb_arYIo-vwX7EzwhHJA7f8ewDzh5U=w600"}, "88": {"sku": "SM-088", "cat": "الكونتاكت والعدادات والإضاءة", "name": "اسكرينه اكس رود", "price": "1,000", "zoom": "https://lh3.googleusercontent.com/d/1k47F0QAxee6tnJ0fMLdIz2onSMq8w2UK=w1200", "img": "https://lh3.googleusercontent.com/d/1k47F0QAxee6tnJ0fMLdIz2onSMq8w2UK=w600"}, "89": {"sku": "SM-089", "cat": "الكونتاكت والعدادات والإضاءة", "name": "فانوس أمامي دائري LED بعدسة داخلية وحلقة إضاءة نهارية (Halo Ring)", "price": "450", "zoom": "https://lh3.googleusercontent.com/d/1UjE_v-XgTxCFTa1dLzyZiq8YCD1B8yNa=w1200", "img": "https://lh3.googleusercontent.com/d/1UjE_v-XgTxCFTa1dLzyZiq8YCD1B8yNa=w600"}, "90": {"sku": "SM-090", "cat": "الكونتاكت والعدادات والإضاءة", "name": "فانوس خلفي كواي بي", "price": "250", "zoom": "https://lh3.googleusercontent.com/d/1fVRMkyBqLCy9YkVnpREM6K4eAC1Dc7Ek=w1200", "img": "https://lh3.googleusercontent.com/d/1fVRMkyBqLCy9YkVnpREM6K4eAC1Dc7Ek=w600"}, "91": {"sku": "SM-091", "cat": "الكونتاكت والعدادات والإضاءة", "name": "طقم اشارة اسكوتر كواي كيت", "price": "500", "zoom": "https://lh3.googleusercontent.com/d/1nyQr4MDmof6QNFk3KTJrTSlaSVGQt9LF=w1200", "img": "https://lh3.googleusercontent.com/d/1nyQr4MDmof6QNFk3KTJrTSlaSVGQt9LF=w600"}, "92": {"sku": "SM-092", "cat": "الكونتاكت والعدادات والإضاءة", "name": "طقم اشارة اكس رود", "price": "450", "zoom": "https://lh3.googleusercontent.com/d/1iWhjEOqom5LVVvP8bgJwk8_P6XvOnVOa=w1200", "img": "https://lh3.googleusercontent.com/d/1iWhjEOqom5LVVvP8bgJwk8_P6XvOnVOa=w600"}, "93": {"sku": "SM-093", "cat": "الكونتاكت والعدادات والإضاءة", "name": "طقم اشارة f25", "price": "300", "zoom": "https://lh3.googleusercontent.com/d/1i3x294jAjC8HayBfjcmXiQOXHuHGHRGZ=w1200", "img": "https://lh3.googleusercontent.com/d/1i3x294jAjC8HayBfjcmXiQOXHuHGHRGZ=w600"}, "94": {"sku": "SM-094", "cat": "الكونتاكت والعدادات والإضاءة", "name": "طقم إشارات يمين وشمال سكوتر مورا (HMA / BENLG - MORA)", "price": "125", "zoom": "https://lh3.googleusercontent.com/d/1Cd5JrEp-cugVpYnmglsQggMLrkh1azb9=w1200", "img": "https://lh3.googleusercontent.com/d/1Cd5JrEp-cugVpYnmglsQggMLrkh1azb9=w600"}, "95": {"sku": "SM-095", "cat": "الجنوط والفرشة والفيبر والدواسات", "name": "كاوتش خارجي مقاس ١٠/٣٠٠ براميدز", "price": "460", "zoom": "https://lh3.googleusercontent.com/d/1dn9ULH4P-GPSKJLhzaFjHyF7wZhurbUt=w1200", "img": "https://lh3.googleusercontent.com/d/1dn9ULH4P-GPSKJLhzaFjHyF7wZhurbUt=w600"}, "96": {"sku": "SM-096", "cat": "الجنوط والفرشة والفيبر والدواسات", "name": "جنط 12 امامي ألومنيوم سبور اسود", "price": "1,600", "zoom": "https://lh3.googleusercontent.com/d/1jgM3sntRSUt-YY98Li_F3_NUUzPBZX7P=w1200", "img": "https://lh3.googleusercontent.com/d/1jgM3sntRSUt-YY98Li_F3_NUUzPBZX7P=w600"}, "97": {"sku": "SM-097", "cat": "الجنوط والفرشة والفيبر والدواسات", "name": "جنط امامي ألومنيوم ٤٥٠ وات", "price": "350", "zoom": "https://lh3.googleusercontent.com/d/1dCpe6fYrAUPbpZ8wBAPKilYVWwBeXyvW=w1200", "img": "https://lh3.googleusercontent.com/d/1dCpe6fYrAUPbpZ8wBAPKilYVWwBeXyvW=w600"}, "98": {"sku": "SM-098", "cat": "الجنوط والفرشة والفيبر والدواسات", "name": "فرش f25", "price": "2,500", "zoom": "https://lh3.googleusercontent.com/d/1pAL-Y08lBUFrDjFSBbsRI6c6F1-gOyQx=w1200", "img": "https://lh3.googleusercontent.com/d/1pAL-Y08lBUFrDjFSBbsRI6c6F1-gOyQx=w600"}, "99": {"sku": "SM-099", "cat": "الجنوط والفرشة والفيبر والدواسات", "name": "فرش كواي بي وفلورا", "price": "650", "zoom": "https://lh3.googleusercontent.com/d/1dsuz2iTuga5qdUehvZ51ZUpNvjcDnpDZ=w1200", "img": "https://lh3.googleusercontent.com/d/1dsuz2iTuga5qdUehvZ51ZUpNvjcDnpDZ=w600"}, "100": {"sku": "SM-100", "cat": "الجنوط والفرشة والفيبر والدواسات", "name": "طقم مساعدين خلفي الجندي", "price": "350", "zoom": "https://lh3.googleusercontent.com/d/12vf21JxUOHidD2iJAFY8s2H-6RwIfEVW=w1200", "img": "https://lh3.googleusercontent.com/d/12vf21JxUOHidD2iJAFY8s2H-6RwIfEVW=w600"}, "101": {"sku": "SM-101", "cat": "الجنوط والفرشة والفيبر والدواسات", "name": "رقبه ٤٥٠ وات", "price": "225", "zoom": "https://lh3.googleusercontent.com/d/1E-CvsIrb1ZHceS_R5TsxlDEGvRrZTkGT=w1200", "img": "https://lh3.googleusercontent.com/d/1E-CvsIrb1ZHceS_R5TsxlDEGvRrZTkGT=w600"}, "102": {"sku": "SM-102", "cat": "الجنوط والفرشة والفيبر والدواسات", "name": "طقم ظرف اسكوتر كبير اصلي شركه ابو حواء", "price": "450", "zoom": "https://lh3.googleusercontent.com/d/1Xwngiike0KZSdR3OPQgBuBu8_RvVrFJd=w1200", "img": "https://lh3.googleusercontent.com/d/1Xwngiike0KZSdR3OPQgBuBu8_RvVrFJd=w600"}, "103": {"sku": "SM-103", "cat": "الجنوط والفرشة والفيبر والدواسات", "name": "طقم بلي رقبة جادون (أقفاص رولمان بلي)", "price": "20", "zoom": "https://lh3.googleusercontent.com/d/1127znZFD5dwxulU19EBmXOFtdBNi8jw6=w1200", "img": "https://lh3.googleusercontent.com/d/1127znZFD5dwxulU19EBmXOFtdBNi8jw6=w600"}, "104": {"sku": "SM-104", "cat": "الجنوط والفرشة والفيبر والدواسات", "name": "طقم ظرف ٤٥٠ وات مستورد", "price": "75", "zoom": "https://lh3.googleusercontent.com/d/1pZ5p6jACpp4oLq0n9-cGPnlT5nSxKnhJ=w1200", "img": "https://lh3.googleusercontent.com/d/1pZ5p6jACpp4oLq0n9-cGPnlT5nSxKnhJ=w600"}, "105": {"sku": "SM-105", "cat": "الجنوط والفرشة والفيبر والدواسات", "name": "صدر كواي بي ٤٥٠ وات", "price": "600", "zoom": "https://lh3.googleusercontent.com/d/1e_jkl6e4DGvzyEx2VtuLVdbXPP9H_kuT=w1200", "img": "https://lh3.googleusercontent.com/d/1e_jkl6e4DGvzyEx2VtuLVdbXPP9H_kuT=w600"}, "106": {"sku": "SM-106", "cat": "الجنوط والفرشة والفيبر والدواسات", "name": "صدر فيجوري ٤٥٠ وات", "price": "350", "zoom": "https://lh3.googleusercontent.com/d/1mgnb0gigIG7u0NgOfrVB3rDMY8SZqPa4=w1200", "img": "https://lh3.googleusercontent.com/d/1mgnb0gigIG7u0NgOfrVB3rDMY8SZqPa4=w600"}, "107": {"sku": "SM-107", "cat": "الجنوط والفرشة والفيبر والدواسات", "name": "رفرف أمامي بلاستيك متاح ٥ الوان ضد الكسر", "price": "275", "zoom": "https://lh3.googleusercontent.com/d/1vIBXvdA6vhazSIkYBaAwCiT8Rtsi_eeX=w1200", "img": "https://lh3.googleusercontent.com/d/1vIBXvdA6vhazSIkYBaAwCiT8Rtsi_eeX=w600"}, "108": {"sku": "SM-108", "cat": "الجنوط والفرشة والفيبر والدواسات", "name": "مسند ظهر كرسي خلفي لسكوتر كهربائي بحامل حديد (أحمر / أبيض / أسود)", "price": "350", "zoom": "https://lh3.googleusercontent.com/d/1WDdilbKA5Y3mRtCcJmRHJ4LG-QTxvLwy=w1200", "img": "https://lh3.googleusercontent.com/d/1WDdilbKA5Y3mRtCcJmRHJ4LG-QTxvLwy=w600"}, "109": {"sku": "SM-109", "cat": "الجنوط والفرشة والفيبر والدواسات", "name": "طقم دواسات أقدام معدن (HAWA - KEET VR200T)", "price": "450", "zoom": "https://lh3.googleusercontent.com/d/1T5o4LwOI5yWg9bgzLq1rPk4QPaTdRmvf=w1200", "img": "https://lh3.googleusercontent.com/d/1T5o4LwOI5yWg9bgzLq1rPk4QPaTdRmvf=w600"}, "110": {"sku": "SM-110", "cat": "الجنوط والفرشة والفيبر والدواسات", "name": "طقم دواسات ٦٥٠ وات", "price": "200", "zoom": "https://lh3.googleusercontent.com/d/1ArFTrMt3H-qjWjHgQaKhYwwTiPlJSB0d=w1200", "img": "https://lh3.googleusercontent.com/d/1ArFTrMt3H-qjWjHgQaKhYwwTiPlJSB0d=w600"}, "111": {"sku": "SM-111", "cat": "الجنوط والفرشة والفيبر والدواسات", "name": "دواسة امامي ٤٥٠ وات", "price": "125", "zoom": "https://lh3.googleusercontent.com/d/13TOWzl_0XMh-zZLi5VYvNq7uK-wst9uj=w1200", "img": "https://lh3.googleusercontent.com/d/13TOWzl_0XMh-zZLi5VYvNq7uK-wst9uj=w600"}, "112": {"sku": "SM-112", "cat": "الجنوط والفرشة والفيبر والدواسات", "name": "طقم دواسات خلفي حديد وي بلاستيك", "price": "225", "zoom": "https://lh3.googleusercontent.com/d/1pFdW1QWSmPcdJF4qBYW-dKD_Q_BrhzC2=w1200", "img": "https://lh3.googleusercontent.com/d/1pFdW1QWSmPcdJF4qBYW-dKD_Q_BrhzC2=w600"}, "113": {"sku": "SM-113", "cat": "الجنوط والفرشة والفيبر والدواسات", "name": "حماله نص معدن نيكل ٤٥٠ وات", "price": "200", "zoom": "https://lh3.googleusercontent.com/d/1XeaLj8bKvq5ba6qyfYLWAtUEzGgZjXSN=w1200", "img": "https://lh3.googleusercontent.com/d/1XeaLj8bKvq5ba6qyfYLWAtUEzGgZjXSN=w600"}, "114": {"sku": "SM-114", "cat": "الجنوط والفرشة والفيبر والدواسات", "name": "سنادة جانبية (حمالة جنب) سكوتر كهربائي مقاس 16 بوصة بالسوستة والمسمار", "price": "80", "zoom": "https://lh3.googleusercontent.com/d/1oJuN3M3w5b3hPc8z77WLlwX17AudWxQP=w1200", "img": "https://lh3.googleusercontent.com/d/1oJuN3M3w5b3hPc8z77WLlwX17AudWxQP=w600"}, "115": {"sku": "SM-115", "cat": "الجنوط والفرشة والفيبر والدواسات", "name": "سوستة حمالة (سنتر / جنب) حديد مجلفن", "price": "15", "zoom": "https://lh3.googleusercontent.com/d/1Mx6_40qDnRtyEt4Cyy92oZ045ELfT4Bh=w1200", "img": "https://lh3.googleusercontent.com/d/1Mx6_40qDnRtyEt4Cyy92oZ045ELfT4Bh=w600"}, "116": {"sku": "SM-116", "cat": "الجنوط والفرشة والفيبر والدواسات", "name": "حامل موبايل للسكوتر والموتوسيكل (يركب على المراية)", "price": "150", "zoom": "https://lh3.googleusercontent.com/d/1GssAXA_jG0O9trZhV6OCZuxfdciGuZZu=w1200", "img": "https://lh3.googleusercontent.com/d/1GssAXA_jG0O9trZhV6OCZuxfdciGuZZu=w600"}, "117": {"sku": "SM-117", "cat": "الضفائر والكابلات وسوكتات الشحن", "name": "كبل اكس رود واسكيلر ٣٠٠٠ وات", "price": "1,700", "zoom": "https://lh3.googleusercontent.com/d/1QliXPvuO4XfcRUQ2a6gcySyz3k8yu48e=w1200", "img": "https://lh3.googleusercontent.com/d/1QliXPvuO4XfcRUQ2a6gcySyz3k8yu48e=w600"}, "118": {"sku": "SM-118", "cat": "الضفائر والكابلات وسوكتات الشحن", "name": "سوكت بطارية اكس رود واسكيلر ٣٠٠٠ وات", "price": "1,000", "zoom": "https://lh3.googleusercontent.com/d/1nNs8Q9PzWhZcSSUpirYhlkbHDsHEZw98=w1200", "img": "https://lh3.googleusercontent.com/d/1nNs8Q9PzWhZcSSUpirYhlkbHDsHEZw98=w600"}, "119": {"sku": "SM-119", "cat": "الجنوط والفرشة والفيبر والدواسات", "name": "كاوتش ١٤/٢٥٠ اسكوتر كواي بي / فيجوري", "price": "400", "zoom": "https://lh3.googleusercontent.com/d/1s__ilK5IT3oGw2AC2aFzTSYVg9ZD74bR=w1200", "img": "https://lh3.googleusercontent.com/d/1s__ilK5IT3oGw2AC2aFzTSYVg9ZD74bR=w600"}, "120": {"sku": "SM-120", "cat": "الشواحن ومحولات الفولت", "name": "بطارية ١٢/٢٠", "price": "1,700", "zoom": "https://lh3.googleusercontent.com/d/1bJMPFPMx-SYiZehd5Z78D2yMR3tBQA-T=w1200", "img": "https://lh3.googleusercontent.com/d/1bJMPFPMx-SYiZehd5Z78D2yMR3tBQA-T=w600"}, "121": {"sku": "SM-121", "cat": "الشواحن ومحولات الفولت", "name": "بطارية ١٢/٢٥", "price": "2,000", "zoom": "https://lh3.googleusercontent.com/d/1wriIsxrGcPoCCZUERaDWhWgsKgX4BGXA=w1200", "img": "https://lh3.googleusercontent.com/d/1wriIsxrGcPoCCZUERaDWhWgsKgX4BGXA=w600"}};
+    const ITEMS = {"1": {"sku": "SM-001", "cat": "الشواحن ومحولات الفولت", "name": "شاحن اسكوتر كهربائي ليثيوم ٣٦ فولت ٢ امبير", "price": 650, "price_fmt": "650", "zoom": "https://lh3.googleusercontent.com/d/1EWo-jDSUM2RwG_zkxUGuFwpdqYlAr4dM=w1200", "img": "https://lh3.googleusercontent.com/d/1EWo-jDSUM2RwG_zkxUGuFwpdqYlAr4dM=w600"}, "2": {"sku": "SM-002", "cat": "الشواحن ومحولات الفولت", "name": "شاحن اسكوتر كهربائي ليثيوم كواي ٤٨ فولت ٣ امبير", "price": 950, "price_fmt": "950", "zoom": "https://lh3.googleusercontent.com/d/1gnnGo96Lscjkp-Jg1L_gttvtbhxTywDL=w1200", "img": "https://lh3.googleusercontent.com/d/1gnnGo96Lscjkp-Jg1L_gttvtbhxTywDL=w600"}, "3": {"sku": "SM-003", "cat": "الشواحن ومحولات الفولت", "name": "شاحن اسكوتر كهربائي ليثيوم فيجوري ٤٨ فولت ٣ امبير", "price": 750, "price_fmt": "750", "zoom": "https://lh3.googleusercontent.com/d/1MD5lAzluH5D1jJSt8oIy8BF6udiXhiAI=w1200", "img": "https://lh3.googleusercontent.com/d/1MD5lAzluH5D1jJSt8oIy8BF6udiXhiAI=w600"}, "4": {"sku": "SM-004", "cat": "الشواحن ومحولات الفولت", "name": "شاحن اسكوتر كهربائي ليثيوم الندي ٤٨ فولت ٤ امبير", "price": 750, "price_fmt": "750", "zoom": "https://lh3.googleusercontent.com/d/1GnM2P8mz9giGC1a2f8pxSoCuMBsm26u5=w1200", "img": "https://lh3.googleusercontent.com/d/1GnM2P8mz9giGC1a2f8pxSoCuMBsm26u5=w600"}, "5": {"sku": "SM-005", "cat": "الشواحن ومحولات الفولت", "name": "شاحن اسكوتر كهربائي ليثيوم ٦٠ فولت ٣ امبير", "price": 1000, "price_fmt": "1,000", "zoom": "https://lh3.googleusercontent.com/d/1aYJA7swctcRi2LJekJxUXtGeyubqJ76M=w1200", "img": "https://lh3.googleusercontent.com/d/1aYJA7swctcRi2LJekJxUXtGeyubqJ76M=w600"}, "6": {"sku": "SM-006", "cat": "الشواحن ومحولات الفولت", "name": "شاحن اسكوتر كهربائي ليثيوم ٧٢ فولت ٥ امبير", "price": 1350, "price_fmt": "1,350", "zoom": "https://lh3.googleusercontent.com/d/1Vwkzw2EsZLgAbTcNWe5mWtD7qdtyvq2Q=w1200", "img": "https://lh3.googleusercontent.com/d/1Vwkzw2EsZLgAbTcNWe5mWtD7qdtyvq2Q=w600"}, "7": {"sku": "SM-007", "cat": "الشواحن ومحولات الفولت", "name": "شاحن اسكوتر كبير اصلي شركه ابو حواء", "price": 3500, "price_fmt": "3,500", "zoom": "https://lh3.googleusercontent.com/d/1xl9EvGp7YbLj4weehvNnlxLFfP6xMdWZ=w1200", "img": "https://lh3.googleusercontent.com/d/1xl9EvGp7YbLj4weehvNnlxLFfP6xMdWZ=w600"}, "8": {"sku": "SM-008", "cat": "الشواحن ومحولات الفولت", "name": "كونفرت اسكوتر كيت اصلي شركه ابو حواء", "price": 450, "price_fmt": "450", "zoom": "https://lh3.googleusercontent.com/d/1ktD4sVa-y18Pkhc8xmI7bBeMMIsrR0av=w1200", "img": "https://lh3.googleusercontent.com/d/1ktD4sVa-y18Pkhc8xmI7bBeMMIsrR0av=w600"}, "9": {"sku": "SM-009", "cat": "الشواحن ومحولات الفولت", "name": "محول جهد كهربائي (كونفرتر 12 فولت للأنوار والكلاكس) ألومنيوم مضلع", "price": 400, "price_fmt": "400", "zoom": "https://lh3.googleusercontent.com/d/1_wjz5Ej26pGWRtMQqk4wQVASdCL5bHwh=w1200", "img": "https://lh3.googleusercontent.com/d/1_wjz5Ej26pGWRtMQqk4wQVASdCL5bHwh=w600"}, "10": {"sku": "SM-010", "cat": "الشواحن ومحولات الفولت", "name": "محول فولت (كونفرتر) سكوتر كهربائي 30V-72V إلى 12V (Zhengbolong 0172)", "price": 300, "price_fmt": "300", "zoom": "https://lh3.googleusercontent.com/d/1o1q5cEPjf7V8_GzfliDr-9ckOKTFO_hi=w1200", "img": "https://lh3.googleusercontent.com/d/1o1q5cEPjf7V8_GzfliDr-9ckOKTFO_hi=w600"}, "11": {"sku": "SM-011", "cat": "الكنترولرات وحساسات الموتور", "name": "كنترولر ماكسيموس ليثيوم 3000W 72V", "price": 3500, "price_fmt": "3,500", "zoom": "https://lh3.googleusercontent.com/d/1Yud9z9XIST9FB2hT4t7qaJ5PzSqfQw5_=w1200", "img": "https://lh3.googleusercontent.com/d/1Yud9z9XIST9FB2hT4t7qaJ5PzSqfQw5_=w600"}, "12": {"sku": "SM-012", "cat": "الكنترولرات وحساسات الموتور", "name": "كنترولر سكوتر كهربائي أحمر (ARAFAT FOC Sine Wave) 36V-72V (30A-39A)", "price": 3000, "price_fmt": "3,000", "zoom": "https://lh3.googleusercontent.com/d/1ACc-Na5_wmDgxTGwBaq3w6lkHJ2rjUxv=w1200", "img": "https://lh3.googleusercontent.com/d/1ACc-Na5_wmDgxTGwBaq3w6lkHJ2rjUxv=w600"}, "13": {"sku": "SM-013", "cat": "الكنترولرات وحساسات الموتور", "name": "كنترولر سكوتر كهربائي (ALIHUBBU) 48V/60V/72V - قدرة 1500W - تيار 45A", "price": 3000, "price_fmt": "3,000", "zoom": "https://lh3.googleusercontent.com/d/1nuBfJ7WRuXHVei0eewbvfzyJnqxf5ITC=w1200", "img": "https://lh3.googleusercontent.com/d/1nuBfJ7WRuXHVei0eewbvfzyJnqxf5ITC=w600"}, "14": {"sku": "SM-014", "cat": "الكنترولرات وحساسات الموتور", "name": "كنترولر ذكي بلوتوث (Lanling 5-in-1) 48V/60V/72V - 400W-1200W (20A-40A)", "price": 2500, "price_fmt": "2,500", "zoom": "https://lh3.googleusercontent.com/d/1CWQqf6Gz_viihE3fbIN-EtnJUwUxeIYr=w1200", "img": "https://lh3.googleusercontent.com/d/1CWQqf6Gz_viihE3fbIN-EtnJUwUxeIYr=w600"}, "15": {"sku": "SM-015", "cat": "الكنترولرات وحساسات الموتور", "name": "كنترولر سكوتر كهربائي (Jingkuo Chaosuwang) 15 ترانزستور 48V/60V/72V - 800W-1200W - 50A", "price": 2500, "price_fmt": "2,500", "zoom": "https://lh3.googleusercontent.com/d/13tfJ4rTdCJpq0oeN79xle11bbHtW6pQs=w1200", "img": "https://lh3.googleusercontent.com/d/13tfJ4rTdCJpq0oeN79xle11bbHtW6pQs=w600"}, "16": {"sku": "SM-016", "cat": "الكنترولرات وحساسات الموتور", "name": "كنترولر سكوتر كهربائي (KITE APO / SEMBA APO Sine Wave) 48V - تيار 24A (فيش مدمجة)", "price": 1600, "price_fmt": "1,600", "zoom": "https://lh3.googleusercontent.com/d/196VQxJ40QW9Dji_oR506-382hM1VAFpn=w1200", "img": "https://lh3.googleusercontent.com/d/196VQxJ40QW9Dji_oR506-382hM1VAFpn=w600"}, "17": {"sku": "SM-017", "cat": "الكنترولرات وحساسات الموتور", "name": "كنترولر سكوتر كهربائي (ARAFAT SD) 48V/64V - قدرة 650W - تيار 32A (بضفيرة أسلاك)", "price": 1000, "price_fmt": "1,000", "zoom": "https://lh3.googleusercontent.com/d/185D8YTU45tb05wLFnyriLO4QbK7etPNb=w1200", "img": "https://lh3.googleusercontent.com/d/185D8YTU45tb05wLFnyriLO4QbK7etPNb=w600"}, "18": {"sku": "SM-018", "cat": "الكنترولرات وحساسات الموتور", "name": "كنترولر سكوتر كهربائي (ARAFAT TD 9T) 48V/64V - قدرة 500W - تيار 27A (بضفيرة أسلاك)", "price": 950, "price_fmt": "950", "zoom": "https://lh3.googleusercontent.com/d/1s0eduPQ8tUzumq4h67XqovTeYCcKAlws=w1200", "img": "https://lh3.googleusercontent.com/d/1s0eduPQ8tUzumq4h67XqovTeYCcKAlws=w600"}, "19": {"sku": "SM-019", "cat": "الكنترولرات وحساسات الموتور", "name": "كنترول سمارت ٤٥٠ وات", "price": 750, "price_fmt": "750", "zoom": "https://lh3.googleusercontent.com/d/12ipHanohaaB3ErFDchaHcVXRPasqQE-H=w1200", "img": "https://lh3.googleusercontent.com/d/12ipHanohaaB3ErFDchaHcVXRPasqQE-H=w600"}, "20": {"sku": "SM-020", "cat": "الكنترولرات وحساسات الموتور", "name": "كنترولر سكوتر كهربائي (ARAFAT) 48V - قدرة 350W - تيار 18A (بضفيرة أسلاك)", "price": 650, "price_fmt": "650", "zoom": "https://lh3.googleusercontent.com/d/1PatrTJQV3IvFPJBfvPfwhpC9sV7HOYPb=w1200", "img": "https://lh3.googleusercontent.com/d/1PatrTJQV3IvFPJBfvPfwhpC9sV7HOYPb=w600"}, "21": {"sku": "SM-021", "cat": "الكنترولرات وحساسات الموتور", "name": "حساس ماتور ٦٥٠ وات", "price": 250, "price_fmt": "250", "zoom": "https://lh3.googleusercontent.com/d/1McSQuh-V7o9u8qN1ULpvDC74anuPhm0O=w1200", "img": "https://lh3.googleusercontent.com/d/1McSQuh-V7o9u8qN1ULpvDC74anuPhm0O=w600"}, "22": {"sku": "SM-022", "cat": "الكنترولرات وحساسات الموتور", "name": "حساس ماتور كواي ٤٥٠ وات", "price": 250, "price_fmt": "250", "zoom": "https://lh3.googleusercontent.com/d/1doKBo9htH2MWy6CYiKBByosTQ_OtSyaN=w1200", "img": "https://lh3.googleusercontent.com/d/1doKBo9htH2MWy6CYiKBByosTQ_OtSyaN=w600"}, "23": {"sku": "SM-023", "cat": "الكنترولرات وحساسات الموتور", "name": "جهاز فحص ومطابقة ضفيرة الموتور والكنترولر (Ebike Wiring Instrument)", "price": 800, "price_fmt": "800", "zoom": "https://lh3.googleusercontent.com/d/150b59V3YPDKnb8X67YesWYNTAT4ReEHE=w1200", "img": "https://lh3.googleusercontent.com/d/150b59V3YPDKnb8X67YesWYNTAT4ReEHE=w600"}, "24": {"sku": "SM-024", "cat": "الكنترولرات وحساسات الموتور", "name": "جهاز فحص أعطال السكوتر الكهربائي الشامل (WuAi / Bo Ai Zhi)", "price": 500, "price_fmt": "500", "zoom": "https://lh3.googleusercontent.com/d/1Azmxa5mcBy2wHjqQTBt9qvd177ThBQmI=w1200", "img": "https://lh3.googleusercontent.com/d/1Azmxa5mcBy2wHjqQTBt9qvd177ThBQmI=w600"}, "25": {"sku": "SM-025", "cat": "المقابض وكتل المفاتيح", "name": "طقم مقابض وكتل مفاتيح كامل (يمين وشمال) بأزرار P وR برتقالية و3 سرعات وانتظار", "price": 1200, "price_fmt": "1,200", "zoom": "https://lh3.googleusercontent.com/d/1nowlVOr3j2P6D-1TcQ_fb1ekT6X00Rxk=w1200", "img": "https://lh3.googleusercontent.com/d/1nowlVOr3j2P6D-1TcQ_fb1ekT6X00Rxk=w600"}, "26": {"sku": "SM-026", "cat": "المقابض وكتل المفاتيح", "name": "طقم مقابض وكتل مفاتيح كامل (يمين وشمال) بأزرار P وR سوداء ومقابض فرامل", "price": 1000, "price_fmt": "1,000", "zoom": "https://lh3.googleusercontent.com/d/1p8NBxBLsS8Em9MhFfuhKsoIb2lFFrf0G=w1200", "img": "https://lh3.googleusercontent.com/d/1p8NBxBLsS8Em9MhFfuhKsoIb2lFFrf0G=w600"}, "27": {"sku": "SM-027", "cat": "المقابض وكتل المفاتيح", "name": "طقم يمين وشمال ٢٠٠٠ وات", "price": 800, "price_fmt": "800", "zoom": "https://lh3.googleusercontent.com/d/1a8_JWrUD86SN8BhJfDzY5NX4zrKsPPkR=w1200", "img": "https://lh3.googleusercontent.com/d/1a8_JWrUD86SN8BhJfDzY5NX4zrKsPPkR=w600"}, "28": {"sku": "SM-028", "cat": "المقابض وكتل المفاتيح", "name": "مقبض كيت واكس رود وماكسيموس اصلي شركه", "price": 700, "price_fmt": "700", "zoom": "https://lh3.googleusercontent.com/d/1_bJN96Wqqll2I0csOZQXC2tkY1D-Q-Id=w1200", "img": "https://lh3.googleusercontent.com/d/1_bJN96Wqqll2I0csOZQXC2tkY1D-Q-Id=w600"}, "29": {"sku": "SM-029", "cat": "المقابض وكتل المفاتيح", "name": "كتله شمال كيت واكس رود وماكسيموس", "price": 550, "price_fmt": "550", "zoom": "https://lh3.googleusercontent.com/d/1wjGfRAnEmOE47BNdYw0BFCrICRUX5WXm=w1200", "img": "https://lh3.googleusercontent.com/d/1wjGfRAnEmOE47BNdYw0BFCrICRUX5WXm=w600"}, "30": {"sku": "SM-030", "cat": "المقابض وكتل المفاتيح", "name": "مقبض تزويد بشاشة ديجيتال بمستوى البطارية ومفتاح تشغيل", "price": 350, "price_fmt": "350", "zoom": "https://lh3.googleusercontent.com/d/1qKWMarGyhQt-S6-sLiYVRToZqJziCNdy=w1200", "img": "https://lh3.googleusercontent.com/d/1qKWMarGyhQt-S6-sLiYVRToZqJziCNdy=w600"}, "31": {"sku": "SM-031", "cat": "المقابض وكتل المفاتيح", "name": "مقبض تزويد ١٢٣ بي زرار انتظار", "price": 175, "price_fmt": "175", "zoom": "https://lh3.googleusercontent.com/d/13S4Mk5aKTP9UwXO_mQVwBqfjKyROXUtG=w1200", "img": "https://lh3.googleusercontent.com/d/13S4Mk5aKTP9UwXO_mQVwBqfjKyROXUtG=w600"}, "32": {"sku": "SM-032", "cat": "المقابض وكتل المفاتيح", "name": "مقبض تزويد 123 وباركينج", "price": 150, "price_fmt": "150", "zoom": "https://lh3.googleusercontent.com/d/1Jfls62G_ezLbFXLXrDSOJboKZNLmhC4H=w1200", "img": "https://lh3.googleusercontent.com/d/1Jfls62G_ezLbFXLXrDSOJboKZNLmhC4H=w600"}, "33": {"sku": "SM-033", "cat": "المقابض وكتل المفاتيح", "name": "مقبض تزويد 123", "price": 125, "price_fmt": "125", "zoom": "https://lh3.googleusercontent.com/d/1xXh5wh-3lo_M0JS5FjEwCmscEA16-2_Q=w1200", "img": "https://lh3.googleusercontent.com/d/1xXh5wh-3lo_M0JS5FjEwCmscEA16-2_Q=w600"}, "34": {"sku": "SM-034", "cat": "المقابض وكتل المفاتيح", "name": "مقبض تزويد 123", "price": 100, "price_fmt": "100", "zoom": "https://lh3.googleusercontent.com/d/1xXh5wh-3lo_M0JS5FjEwCmscEA16-2_Q=w1200", "img": "https://lh3.googleusercontent.com/d/1xXh5wh-3lo_M0JS5FjEwCmscEA16-2_Q=w600"}, "35": {"sku": "SM-035", "cat": "المقابض وكتل المفاتيح", "name": "مقبض ماجيك داخل الكتله كواي", "price": 200, "price_fmt": "200", "zoom": "https://lh3.googleusercontent.com/d/1q0bOSlAaYalxOjt7uHMJRZqOMLwbZDxY=w1200", "img": "https://lh3.googleusercontent.com/d/1q0bOSlAaYalxOjt7uHMJRZqOMLwbZDxY=w600"}, "36": {"sku": "SM-036", "cat": "المقابض وكتل المفاتيح", "name": "مقبض ماجيك داخل الكتله فيجوري", "price": 200, "price_fmt": "200", "zoom": "https://lh3.googleusercontent.com/d/1QVQqIB0Jk49Ac4LCOCToHcHyxsQh-3td=w1200", "img": "https://lh3.googleusercontent.com/d/1QVQqIB0Jk49Ac4LCOCToHcHyxsQh-3td=w600"}, "37": {"sku": "SM-037", "cat": "المقابض وكتل المفاتيح", "name": "مقبض ماجيك لطش", "price": 175, "price_fmt": "175", "zoom": "https://lh3.googleusercontent.com/d/1EgJejtsTb7DEts17JDxlxQMoje8NydNS=w1200", "img": "https://lh3.googleusercontent.com/d/1EgJejtsTb7DEts17JDxlxQMoje8NydNS=w600"}, "38": {"sku": "SM-038", "cat": "الفرامل والتيل والماستر", "name": "تيل فرامل ابو حوا ازرق", "price": 80, "price_fmt": "80", "zoom": "https://lh3.googleusercontent.com/d/1gSDDNqyFHR7wT4udnTReY41YQHWkirT0=w1200", "img": "https://lh3.googleusercontent.com/d/1gSDDNqyFHR7wT4udnTReY41YQHWkirT0=w600"}, "39": {"sku": "SM-039", "cat": "الفرامل والتيل والماستر", "name": "تيل فرامل باكم (ديسك) - توب حوا (TOP HAWA)", "price": 100, "price_fmt": "100", "zoom": "https://lh3.googleusercontent.com/d/1pK4J7lZB5ZBqgoOI-XVLdJ1sH6F2fqkm=w1200", "img": "https://lh3.googleusercontent.com/d/1pK4J7lZB5ZBqgoOI-XVLdJ1sH6F2fqkm=w600"}, "40": {"sku": "SM-040", "cat": "الفرامل والتيل والماستر", "name": "تيل فرامل ديسك الاسكوتر الكبير", "price": 100, "price_fmt": "100", "zoom": "https://lh3.googleusercontent.com/d/1TiOuUTc3GPMjSV6IoywVam-nhHCfdEz6=w1200", "img": "https://lh3.googleusercontent.com/d/1TiOuUTc3GPMjSV6IoywVam-nhHCfdEz6=w600"}, "41": {"sku": "SM-041", "cat": "الفرامل والتيل والماستر", "name": "تيل فرامل احمر ٤٥٠ وات اصلي شركه ابو حواء", "price": 100, "price_fmt": "100", "zoom": "https://lh3.googleusercontent.com/d/1z48c40lUBSTS-k8TMVV_jAGfCUwdqEjT=w1200", "img": "https://lh3.googleusercontent.com/d/1z48c40lUBSTS-k8TMVV_jAGfCUwdqEjT=w600"}, "42": {"sku": "SM-042", "cat": "الفرامل والتيل والماستر", "name": "طقم ماستر فرامل باكم علوي يمين وشمال بمقابض فضية وحساسات (ماركة SAQ)", "price": 1000, "price_fmt": "1,000", "zoom": "https://lh3.googleusercontent.com/d/1ddJ3c_aeyj-vZIMFoWHZOs42f0us3Ahw=w1200", "img": "https://lh3.googleusercontent.com/d/1ddJ3c_aeyj-vZIMFoWHZOs42f0us3Ahw=w600"}, "43": {"sku": "SM-043", "cat": "الفرامل والتيل والماستر", "name": "ماستر فرامل باكم علوي كامل بالمقبض الأسود وحساس الفرامل (ماركة QU / QO)", "price": 750, "price_fmt": "750", "zoom": "https://lh3.googleusercontent.com/d/1NgJaOHkfEn4XOthoB2hR8G5dZuAqYAAj=w1200", "img": "https://lh3.googleusercontent.com/d/1NgJaOHkfEn4XOthoB2hR8G5dZuAqYAAj=w600"}, "44": {"sku": "SM-044", "cat": "الفرامل والتيل والماستر", "name": "طقم فرامل شمال ويمين شركه ٤٥٠ وات", "price": 200, "price_fmt": "200", "zoom": "https://lh3.googleusercontent.com/d/1cgxengMvMotEitlCVj4bE5knijTdbbJ-=w1200", "img": "https://lh3.googleusercontent.com/d/1cgxengMvMotEitlCVj4bE5knijTdbbJ-=w600"}, "45": {"sku": "SM-045", "cat": "الفرامل والتيل والماستر", "name": "طقم مقابض فرامل عادة (واير) معدن أسود بحساسات فصل كهرباء", "price": 150, "price_fmt": "150", "zoom": "https://lh3.googleusercontent.com/d/15akABL3q8Sgvh6bV6tAdmcQwjcfZ2Ip1=w1200", "img": "https://lh3.googleusercontent.com/d/15akABL3q8Sgvh6bV6tAdmcQwjcfZ2Ip1=w600"}, "46": {"sku": "SM-046", "cat": "الفرامل والتيل والماستر", "name": "ذراع (يد) فرامل فردي معدن أسود", "price": 100, "price_fmt": "100", "zoom": "https://lh3.googleusercontent.com/d/1Uu6jCxmQscH9sjpQXYKuo_1nQN1BZS5p=w1200", "img": "https://lh3.googleusercontent.com/d/1Uu6jCxmQscH9sjpQXYKuo_1nQN1BZS5p=w600"}, "47": {"sku": "SM-047", "cat": "الفرامل والتيل والماستر", "name": "وش تيل خلفي ٤٥٠ وات", "price": 300, "price_fmt": "300", "zoom": "https://lh3.googleusercontent.com/d/10ryX-F_HCOJs_belavfs-r3QuxVKUfTj=w1200", "img": "https://lh3.googleusercontent.com/d/10ryX-F_HCOJs_belavfs-r3QuxVKUfTj=w600"}, "48": {"sku": "SM-048", "cat": "الفرامل والتيل والماستر", "name": "وش تيل امامي ٤٥٠ وات", "price": 250, "price_fmt": "250", "zoom": "https://lh3.googleusercontent.com/d/1_I-mozLsMMAkMnFKpHjk64WFeYlXQYTh=w1200", "img": "https://lh3.googleusercontent.com/d/1_I-mozLsMMAkMnFKpHjk64WFeYlXQYTh=w600"}, "49": {"sku": "SM-049", "cat": "الفرامل والتيل والماستر", "name": "طنبورة (ديسك) فرامل خلفية - جولدن كيت (APO - GOLDEN KEET)", "price": 450, "price_fmt": "450", "zoom": "https://lh3.googleusercontent.com/d/1B_3DtqBd9GHtYv_9mdxxCgwW94wgsiUj=w1200", "img": "https://lh3.googleusercontent.com/d/1B_3DtqBd9GHtYv_9mdxxCgwW94wgsiUj=w600"}, "50": {"sku": "SM-050", "cat": "الفرامل والتيل والماستر", "name": "طقم سويتش (حساس) فرامل بالكابل", "price": 70, "price_fmt": "70", "zoom": "https://lh3.googleusercontent.com/d/1JPuv1FvlSExGWiYopda1SufvirCCrPAk=w1200", "img": "https://lh3.googleusercontent.com/d/1JPuv1FvlSExGWiYopda1SufvirCCrPAk=w600"}, "51": {"sku": "SM-051", "cat": "الفرامل والتيل والماستر", "name": "سلك (واير) فرامل خلفي سكوتر كهربائي - طول 2.2 متر (6.0x2.0)", "price": 200, "price_fmt": "200", "zoom": "https://lh3.googleusercontent.com/d/18i9lgWgzd074gZ_k5EzHWj1GUzpDikY-=w1200", "img": "https://lh3.googleusercontent.com/d/18i9lgWgzd074gZ_k5EzHWj1GUzpDikY-=w600"}, "52": {"sku": "SM-052", "cat": "الفرامل والتيل والماستر", "name": "قفل فرامل عجل خلفي دائري بالمفتاح (SSLB100)", "price": 350, "price_fmt": "350", "zoom": "https://lh3.googleusercontent.com/d/1I1goWSjeHjbXawcGSSSWf5cOGtE4DLmI=w1200", "img": "https://lh3.googleusercontent.com/d/1I1goWSjeHjbXawcGSSSWf5cOGtE4DLmI=w600"}, "53": {"sku": "SM-053", "cat": "الضفائر والكابلات وسوكتات الشحن", "name": "دفيرة اسكوتر فيجوري", "price": 500, "price_fmt": "500", "zoom": "https://lh3.googleusercontent.com/d/1m3XyfW3rayinYYUnK7qD9Dtnu8HcwWnU=w1200", "img": "https://lh3.googleusercontent.com/d/1m3XyfW3rayinYYUnK7qD9Dtnu8HcwWnU=w600"}, "54": {"sku": "SM-054", "cat": "الضفائر والكابلات وسوكتات الشحن", "name": "كبل اسكوتر اكس رود و كيت اسود", "price": 650, "price_fmt": "650", "zoom": "https://lh3.googleusercontent.com/d/17AxZW2G6G6b_9TKTXQAuxEQ0PEVgDn-B=w1200", "img": "https://lh3.googleusercontent.com/d/17AxZW2G6G6b_9TKTXQAuxEQ0PEVgDn-B=w600"}, "55": {"sku": "SM-055", "cat": "الضفائر والكابلات وسوكتات الشحن", "name": "كبل اسكوتر اكس رود وكيت برتقالى", "price": 850, "price_fmt": "850", "zoom": "https://lh3.googleusercontent.com/d/11HyuWKkeEbkfXtbayawMdz-W5Ijk5jiU=w1200", "img": "https://lh3.googleusercontent.com/d/11HyuWKkeEbkfXtbayawMdz-W5Ijk5jiU=w600"}, "56": {"sku": "SM-056", "cat": "الضفائر والكابلات وسوكتات الشحن", "name": "كبل ماتور برتقالي ٤٥٠ الجندي", "price": 250, "price_fmt": "250", "zoom": "https://lh3.googleusercontent.com/d/1Q5wuML1oMT7qqWyYvkEtbqbVCMM3cOj4=w1200", "img": "https://lh3.googleusercontent.com/d/1Q5wuML1oMT7qqWyYvkEtbqbVCMM3cOj4=w600"}, "57": {"sku": "SM-057", "cat": "الضفائر والكابلات وسوكتات الشحن", "name": "وصلة ضفيرة سلك حساسات موتور/كونترولر بفيش بيضاء متعددة الأطراف", "price": 100, "price_fmt": "100", "zoom": "https://lh3.googleusercontent.com/d/1Ix35mRqKBo7EzXUwIkcjNBXFe-bljhte=w1200", "img": "https://lh3.googleusercontent.com/d/1Ix35mRqKBo7EzXUwIkcjNBXFe-bljhte=w600"}, "58": {"sku": "SM-058", "cat": "الضفائر والكابلات وسوكتات الشحن", "name": "وصله شاحن اسكوتر كيت", "price": 400, "price_fmt": "400", "zoom": "https://lh3.googleusercontent.com/d/16YNiodmJ-e7jy79BjfAUXCq_vDeFYLn4=w1200", "img": "https://lh3.googleusercontent.com/d/16YNiodmJ-e7jy79BjfAUXCq_vDeFYLn4=w600"}, "59": {"sku": "SM-059", "cat": "الضفائر والكابلات وسوكتات الشحن", "name": "كابل شحن بطارية ليثيوم برتقالي بفيشة أندرسون وفيشة دائرية زرقاء (الجندي - KEET-EV 9403)", "price": 600, "price_fmt": "600", "zoom": "https://lh3.googleusercontent.com/d/1Uko7-cAv0FAgl8FkjR5KaeWsIyD_vhAp=w1200", "img": "https://lh3.googleusercontent.com/d/1Uko7-cAv0FAgl8FkjR5KaeWsIyD_vhAp=w600"}, "60": {"sku": "SM-060", "cat": "الضفائر والكابلات وسوكتات الشحن", "name": "كبل بطارية اسكوتر شارك", "price": 700, "price_fmt": "700", "zoom": "https://lh3.googleusercontent.com/d/1CPgPBnNB2b97C-1_UMC9rPtDFYD7Uo5-=w1200", "img": "https://lh3.googleusercontent.com/d/1CPgPBnNB2b97C-1_UMC9rPtDFYD7Uo5-=w600"}, "61": {"sku": "SM-061", "cat": "الضفائر والكابلات وسوكتات الشحن", "name": "كابل شحن بطارية مجدول (أسودxأحمر) بفيشة زاوية رأس أبيض وأطراف عروة", "price": 350, "price_fmt": "350", "zoom": "https://lh3.googleusercontent.com/d/1dKSwP1iAyRDZTvpWJhMy7G72VNGACg_J=w1200", "img": "https://lh3.googleusercontent.com/d/1dKSwP1iAyRDZTvpWJhMy7G72VNGACg_J=w600"}, "62": {"sku": "SM-062", "cat": "الضفائر والكابلات وسوكتات الشحن", "name": "كابل شحن برتقالي بفيشة زاوية شفافة (سلك معزول 2x4 مم2)", "price": 300, "price_fmt": "300", "zoom": "https://lh3.googleusercontent.com/d/1HjItzlEyuoXJF4xRl0GIYtOxST-JXtBM=w1200", "img": "https://lh3.googleusercontent.com/d/1HjItzlEyuoXJF4xRl0GIYtOxST-JXtBM=w600"}, "63": {"sku": "SM-063", "cat": "الضفائر والكابلات وسوكتات الشحن", "name": "كابل توصيل شحن/بطارية من فيشة أندرسون (Anderson 50A) إلى فيشة 3 بن زاوية", "price": 300, "price_fmt": "300", "zoom": "https://lh3.googleusercontent.com/d/1PlQO_xH0qo5wEAhY3fzwPOSjjyt_XZb5=w1200", "img": "https://lh3.googleusercontent.com/d/1PlQO_xH0qo5wEAhY3fzwPOSjjyt_XZb5=w600"}, "64": {"sku": "SM-064", "cat": "الضفائر والكابلات وسوكتات الشحن", "name": "فيشة بطارية أندرسون (Anderson 50A) رمادية بكابلين سميكين للتوصيل المباشر", "price": 300, "price_fmt": "300", "zoom": "https://lh3.googleusercontent.com/d/16R0xeqvk4wZabRia68y6WuP-3FEqYD93=w1200", "img": "https://lh3.googleusercontent.com/d/16R0xeqvk4wZabRia68y6WuP-3FEqYD93=w600"}, "65": {"sku": "SM-065", "cat": "الضفائر والكابلات وسوكتات الشحن", "name": "وصله بطارية ليد اسيد", "price": 25, "price_fmt": "25", "zoom": "https://lh3.googleusercontent.com/d/1dVmROoxNlkSxtOOkUAlM1zjNjzkYLzpT=w1200", "img": "https://lh3.googleusercontent.com/d/1dVmROoxNlkSxtOOkUAlM1zjNjzkYLzpT=w600"}, "66": {"sku": "SM-066", "cat": "الضفائر والكابلات وسوكتات الشحن", "name": "سوكت البطارية الكواي بي الزرقاء", "price": 350, "price_fmt": "350", "zoom": "https://lh3.googleusercontent.com/d/1MDd5BwmsJgNhhyiQs0Hj-WACNwibqfJK=w1200", "img": "https://lh3.googleusercontent.com/d/1MDd5BwmsJgNhhyiQs0Hj-WACNwibqfJK=w600"}, "67": {"sku": "SM-067", "cat": "الضفائر والكابلات وسوكتات الشحن", "name": "سوكت شحن 3 بن بغطاء قلاب مع كابل ينتهي بفيشة أندرسون (Anderson 50A)", "price": 350, "price_fmt": "350", "zoom": "https://lh3.googleusercontent.com/d/1WTeCqJfHJjASHPnlLT6389ugbk0bUTJI=w1200", "img": "https://lh3.googleusercontent.com/d/1WTeCqJfHJjASHPnlLT6389ugbk0bUTJI=w600"}, "68": {"sku": "SM-068", "cat": "الضفائر والكابلات وسوكتات الشحن", "name": "أدابتور (محول شحن مدمج) من سوكت 3 بن إلى فيشة أندرسون (Anderson 50-PZ)", "price": 120, "price_fmt": "120", "zoom": "https://lh3.googleusercontent.com/d/1qwFMGoxjbnkztjjDv6MIW9h6wqmefth0=w1200", "img": "https://lh3.googleusercontent.com/d/1qwFMGoxjbnkztjjDv6MIW9h6wqmefth0=w600"}, "69": {"sku": "SM-069", "cat": "الضفائر والكابلات وسوكتات الشحن", "name": "سوكت نتايه بطاريه كيت", "price": 200, "price_fmt": "200", "zoom": "https://lh3.googleusercontent.com/d/1y6__4CDvi2GXRjpFSv8X2QO_k3IUk_tQ=w1200", "img": "https://lh3.googleusercontent.com/d/1y6__4CDvi2GXRjpFSv8X2QO_k3IUk_tQ=w600"}, "70": {"sku": "SM-070", "cat": "الضفائر والكابلات وسوكتات الشحن", "name": "سوكت بطاريه اسكوتر شارك", "price": 250, "price_fmt": "250", "zoom": "https://lh3.googleusercontent.com/d/1MfPx5KKHVIQgdvfpXMC4GWmFTTMChQPJ=w1200", "img": "https://lh3.googleusercontent.com/d/1MfPx5KKHVIQgdvfpXMC4GWmFTTMChQPJ=w600"}, "71": {"sku": "SM-071", "cat": "الضفائر والكابلات وسوكتات الشحن", "name": "سوكت شحن اسكوتر كواي بي", "price": 200, "price_fmt": "200", "zoom": "https://lh3.googleusercontent.com/d/1Asj-LE0shomow4RLvGBEChfzhw1_8FyV=w1200", "img": "https://lh3.googleusercontent.com/d/1Asj-LE0shomow4RLvGBEChfzhw1_8FyV=w600"}, "72": {"sku": "SM-072", "cat": "الضفائر والكابلات وسوكتات الشحن", "name": "سوكيت شحن سكوتر كهربائي 3 طرف برتقالي بغطاء شفاف وأطراف عروة", "price": 150, "price_fmt": "150", "zoom": "https://lh3.googleusercontent.com/d/1GpGt7VV-mwTfuxyCEM_av-Lcaea0-DML=w1200", "img": "https://lh3.googleusercontent.com/d/1GpGt7VV-mwTfuxyCEM_av-Lcaea0-DML=w600"}, "73": {"sku": "SM-073", "cat": "الضفائر والكابلات وسوكتات الشحن", "name": "سوكيت شحن سكوتر كهربائي 3 طرف أسود بغطاء حماية وأطراف عروة", "price": 100, "price_fmt": "100", "zoom": "https://lh3.googleusercontent.com/d/1mE7ZvF8kmIjTKSj-vOhWRpHjyJGU0Bwj=w1200", "img": "https://lh3.googleusercontent.com/d/1mE7ZvF8kmIjTKSj-vOhWRpHjyJGU0Bwj=w600"}, "74": {"sku": "SM-074", "cat": "الضفائر والكابلات وسوكتات الشحن", "name": "سوكيت شحن سكوتر كهربائي 3 طرف أسود بغطاء حماية وفيشة توصيل بيضاء", "price": 100, "price_fmt": "100", "zoom": "https://lh3.googleusercontent.com/d/1OQjFpC8E7qeMr6zEUJZnQ7GCm5HmeOeI=w1200", "img": "https://lh3.googleusercontent.com/d/1OQjFpC8E7qeMr6zEUJZnQ7GCm5HmeOeI=w600"}, "75": {"sku": "SM-075", "cat": "الكونتاكت والعدادات والإضاءة", "name": "كونتكت تشغيل اسكوتر f25", "price": 650, "price_fmt": "650", "zoom": "https://lh3.googleusercontent.com/d/1DKY9XnkmqPVF8aOuF9wC-0XGOjmxb6kR=w1200", "img": "https://lh3.googleusercontent.com/d/1DKY9XnkmqPVF8aOuF9wC-0XGOjmxb6kR=w600"}, "76": {"sku": "SM-076", "cat": "الكونتاكت والعدادات والإضاءة", "name": "كونتكت تشغيل اسكوتر كيت", "price": 650, "price_fmt": "650", "zoom": "https://lh3.googleusercontent.com/d/10Gbq0Hp5sCl-lGNn9juo3KKUBgI8zpmb=w1200", "img": "https://lh3.googleusercontent.com/d/10Gbq0Hp5sCl-lGNn9juo3KKUBgI8zpmb=w600"}, "77": {"sku": "SM-077", "cat": "الكونتاكت والعدادات والإضاءة", "name": "طبلة كونتاكت سكوتر كهربائي بقفل رقبة ومفتاحين (SUTIAN) لسكوتر فولت واي ونيكسون", "price": 650, "price_fmt": "650", "zoom": "https://lh3.googleusercontent.com/d/1-5Ut17LcKEXRR_oVu4l5IM2qdl4hf0IL=w1200", "img": "https://lh3.googleusercontent.com/d/1-5Ut17LcKEXRR_oVu4l5IM2qdl4hf0IL=w600"}, "78": {"sku": "SM-078", "cat": "الكونتاكت والعدادات والإضاءة", "name": "كونتكت اسكوتر ٤٥٠ وات", "price": 125, "price_fmt": "125", "zoom": "https://lh3.googleusercontent.com/d/1gfp19ONWnPWy8bCO7baKsQSi9F2mXrIM=w1200", "img": "https://lh3.googleusercontent.com/d/1gfp19ONWnPWy8bCO7baKsQSi9F2mXrIM=w600"}, "79": {"sku": "SM-079", "cat": "الكونتاكت والعدادات والإضاءة", "name": "مفتاح قاطع أوتوماتيك كيت ليثيوم اصلي شركه ابو حواء", "price": 125, "price_fmt": "125", "zoom": "https://lh3.googleusercontent.com/d/1Hk300IaV9AwgUyDjPeMHST-ClP38dJEr=w1200", "img": "https://lh3.googleusercontent.com/d/1Hk300IaV9AwgUyDjPeMHST-ClP38dJEr=w600"}, "80": {"sku": "SM-080", "cat": "الكونتاكت والعدادات والإضاءة", "name": "جهاز انذار اسكوتر كيت اصلي شركة ابو حواء", "price": 500, "price_fmt": "500", "zoom": "https://lh3.googleusercontent.com/d/1O3Qy9ENaIheArP9tUB1AHRZ4o3cXJVpp=w1200", "img": "https://lh3.googleusercontent.com/d/1O3Qy9ENaIheArP9tUB1AHRZ4o3cXJVpp=w600"}, "81": {"sku": "SM-081", "cat": "الكونتاكت والعدادات والإضاءة", "name": "جهاز إنذار ضد السرقة بالريموت للسكوتر الكهربائي 48V-72V (ماركة Qida)", "price": 200, "price_fmt": "200", "zoom": "https://lh3.googleusercontent.com/d/1xPlrI-XtuB_JOaDBusDosWaejmrACKsa=w1200", "img": "https://lh3.googleusercontent.com/d/1xPlrI-XtuB_JOaDBusDosWaejmrACKsa=w600"}, "82": {"sku": "SM-082", "cat": "الكونتاكت والعدادات والإضاءة", "name": "سماعه تشتغل علي اسكوتر ٤٥٠ وات كواي او فيجوري", "price": 350, "price_fmt": "350", "zoom": "https://lh3.googleusercontent.com/d/1ooliqmO9HuHXPo8C1JlXV9G0Ji98CFpP=w1200", "img": "https://lh3.googleusercontent.com/d/1ooliqmO9HuHXPo8C1JlXV9G0Ji98CFpP=w600"}, "83": {"sku": "SM-083", "cat": "الكونتاكت والعدادات والإضاءة", "name": "كلاكس اسكوتر ٤٥٠ وات", "price": 120, "price_fmt": "120", "zoom": "https://lh3.googleusercontent.com/d/1YLgPy3_W5xyapxmzknGNL6ii_i_LJ49E=w1200", "img": "https://lh3.googleusercontent.com/d/1YLgPy3_W5xyapxmzknGNL6ii_i_LJ49E=w600"}, "84": {"sku": "SM-084", "cat": "الكونتاكت والعدادات والإضاءة", "name": "فليشر إشارات كيت ليثيوم اصلي شركه ابو حواء", "price": 100, "price_fmt": "100", "zoom": "https://lh3.googleusercontent.com/d/1H64PZFW3DMi4eP445rdtqRuuxqzeeh7f=w1200", "img": "https://lh3.googleusercontent.com/d/1H64PZFW3DMi4eP445rdtqRuuxqzeeh7f=w600"}, "85": {"sku": "SM-085", "cat": "الكونتاكت والعدادات والإضاءة", "name": "شاشه اسكوتر كواي كيت", "price": 1100, "price_fmt": "1,100", "zoom": "https://lh3.googleusercontent.com/d/1JiQfih8DzxaHj_cgs9HiKFjsj46DTpQ9=w1200", "img": "https://lh3.googleusercontent.com/d/1JiQfih8DzxaHj_cgs9HiKFjsj46DTpQ9=w600"}, "86": {"sku": "SM-086", "cat": "الكونتاكت والعدادات والإضاءة", "name": "شاشه ديمورا", "price": 800, "price_fmt": "800", "zoom": "https://lh3.googleusercontent.com/d/1wKoM6XJKeWVnw45IgILlDmYaXIBajx9K=w1200", "img": "https://lh3.googleusercontent.com/d/1wKoM6XJKeWVnw45IgILlDmYaXIBajx9K=w600"}, "87": {"sku": "SM-087", "cat": "الكونتاكت والعدادات والإضاءة", "name": "شاشه سمبا", "price": 750, "price_fmt": "750", "zoom": "https://lh3.googleusercontent.com/d/1JBAb_arYIo-vwX7EzwhHJA7f8ewDzh5U=w1200", "img": "https://lh3.googleusercontent.com/d/1JBAb_arYIo-vwX7EzwhHJA7f8ewDzh5U=w600"}, "88": {"sku": "SM-088", "cat": "الكونتاكت والعدادات والإضاءة", "name": "اسكرينه اكس رود", "price": 1000, "price_fmt": "1,000", "zoom": "https://lh3.googleusercontent.com/d/1k47F0QAxee6tnJ0fMLdIz2onSMq8w2UK=w1200", "img": "https://lh3.googleusercontent.com/d/1k47F0QAxee6tnJ0fMLdIz2onSMq8w2UK=w600"}, "89": {"sku": "SM-089", "cat": "الكونتاكت والعدادات والإضاءة", "name": "فانوس أمامي دائري LED بعدسة داخلية وحلقة إضاءة نهارية (Halo Ring)", "price": 450, "price_fmt": "450", "zoom": "https://lh3.googleusercontent.com/d/1UjE_v-XgTxCFTa1dLzyZiq8YCD1B8yNa=w1200", "img": "https://lh3.googleusercontent.com/d/1UjE_v-XgTxCFTa1dLzyZiq8YCD1B8yNa=w600"}, "90": {"sku": "SM-090", "cat": "الكونتاكت والعدادات والإضاءة", "name": "فانوس خلفي كواي بي", "price": 250, "price_fmt": "250", "zoom": "https://lh3.googleusercontent.com/d/1fVRMkyBqLCy9YkVnpREM6K4eAC1Dc7Ek=w1200", "img": "https://lh3.googleusercontent.com/d/1fVRMkyBqLCy9YkVnpREM6K4eAC1Dc7Ek=w600"}, "91": {"sku": "SM-091", "cat": "الكونتاكت والعدادات والإضاءة", "name": "طقم اشارة اسكوتر كواي كيت", "price": 500, "price_fmt": "500", "zoom": "https://lh3.googleusercontent.com/d/1nyQr4MDmof6QNFk3KTJrTSlaSVGQt9LF=w1200", "img": "https://lh3.googleusercontent.com/d/1nyQr4MDmof6QNFk3KTJrTSlaSVGQt9LF=w600"}, "92": {"sku": "SM-092", "cat": "الكونتاكت والعدادات والإضاءة", "name": "طقم اشارة اكس رود", "price": 450, "price_fmt": "450", "zoom": "https://lh3.googleusercontent.com/d/1iWhjEOqom5LVVvP8bgJwk8_P6XvOnVOa=w1200", "img": "https://lh3.googleusercontent.com/d/1iWhjEOqom5LVVvP8bgJwk8_P6XvOnVOa=w600"}, "93": {"sku": "SM-093", "cat": "الكونتاكت والعدادات والإضاءة", "name": "طقم اشارة f25", "price": 300, "price_fmt": "300", "zoom": "https://lh3.googleusercontent.com/d/1i3x294jAjC8HayBfjcmXiQOXHuHGHRGZ=w1200", "img": "https://lh3.googleusercontent.com/d/1i3x294jAjC8HayBfjcmXiQOXHuHGHRGZ=w600"}, "94": {"sku": "SM-094", "cat": "الكونتاكت والعدادات والإضاءة", "name": "طقم إشارات يمين وشمال سكوتر مورا (HMA / BENLG - MORA)", "price": 125, "price_fmt": "125", "zoom": "https://lh3.googleusercontent.com/d/1Cd5JrEp-cugVpYnmglsQggMLrkh1azb9=w1200", "img": "https://lh3.googleusercontent.com/d/1Cd5JrEp-cugVpYnmglsQggMLrkh1azb9=w600"}, "95": {"sku": "SM-095", "cat": "الجنوط والفرشة والفيبر والدواسات", "name": "كاوتش خارجي مقاس ١٠/٣٠٠ براميدز", "price": 460, "price_fmt": "460", "zoom": "https://lh3.googleusercontent.com/d/1dn9ULH4P-GPSKJLhzaFjHyF7wZhurbUt=w1200", "img": "https://lh3.googleusercontent.com/d/1dn9ULH4P-GPSKJLhzaFjHyF7wZhurbUt=w600"}, "96": {"sku": "SM-096", "cat": "الجنوط والفرشة والفيبر والدواسات", "name": "جنط 12 امامي ألومنيوم سبور اسود", "price": 1600, "price_fmt": "1,600", "zoom": "https://lh3.googleusercontent.com/d/1jgM3sntRSUt-YY98Li_F3_NUUzPBZX7P=w1200", "img": "https://lh3.googleusercontent.com/d/1jgM3sntRSUt-YY98Li_F3_NUUzPBZX7P=w600"}, "97": {"sku": "SM-097", "cat": "الجنوط والفرشة والفيبر والدواسات", "name": "جنط امامي ألومنيوم ٤٥٠ وات", "price": 350, "price_fmt": "350", "zoom": "https://lh3.googleusercontent.com/d/1dCpe6fYrAUPbpZ8wBAPKilYVWwBeXyvW=w1200", "img": "https://lh3.googleusercontent.com/d/1dCpe6fYrAUPbpZ8wBAPKilYVWwBeXyvW=w600"}, "98": {"sku": "SM-098", "cat": "الجنوط والفرشة والفيبر والدواسات", "name": "فرش f25", "price": 2500, "price_fmt": "2,500", "zoom": "https://lh3.googleusercontent.com/d/1pAL-Y08lBUFrDjFSBbsRI6c6F1-gOyQx=w1200", "img": "https://lh3.googleusercontent.com/d/1pAL-Y08lBUFrDjFSBbsRI6c6F1-gOyQx=w600"}, "99": {"sku": "SM-099", "cat": "الجنوط والفرشة والفيبر والدواسات", "name": "فرش كواي بي وفلورا", "price": 650, "price_fmt": "650", "zoom": "https://lh3.googleusercontent.com/d/1dsuz2iTuga5qdUehvZ51ZUpNvjcDnpDZ=w1200", "img": "https://lh3.googleusercontent.com/d/1dsuz2iTuga5qdUehvZ51ZUpNvjcDnpDZ=w600"}, "100": {"sku": "SM-100", "cat": "الجنوط والفرشة والفيبر والدواسات", "name": "طقم مساعدين خلفي الجندي", "price": 350, "price_fmt": "350", "zoom": "https://lh3.googleusercontent.com/d/12vf21JxUOHidD2iJAFY8s2H-6RwIfEVW=w1200", "img": "https://lh3.googleusercontent.com/d/12vf21JxUOHidD2iJAFY8s2H-6RwIfEVW=w600"}, "101": {"sku": "SM-101", "cat": "الجنوط والفرشة والفيبر والدواسات", "name": "رقبه ٤٥٠ وات", "price": 225, "price_fmt": "225", "zoom": "https://lh3.googleusercontent.com/d/1E-CvsIrb1ZHceS_R5TsxlDEGvRrZTkGT=w1200", "img": "https://lh3.googleusercontent.com/d/1E-CvsIrb1ZHceS_R5TsxlDEGvRrZTkGT=w600"}, "102": {"sku": "SM-102", "cat": "الجنوط والفرشة والفيبر والدواسات", "name": "طقم ظرف اسكوتر كبير اصلي شركه ابو حواء", "price": 450, "price_fmt": "450", "zoom": "https://lh3.googleusercontent.com/d/1Xwngiike0KZSdR3OPQgBuBu8_RvVrFJd=w1200", "img": "https://lh3.googleusercontent.com/d/1Xwngiike0KZSdR3OPQgBuBu8_RvVrFJd=w600"}, "103": {"sku": "SM-103", "cat": "الجنوط والفرشة والفيبر والدواسات", "name": "طقم بلي رقبة جادون (أقفاص رولمان بلي)", "price": 20, "price_fmt": "20", "zoom": "https://lh3.googleusercontent.com/d/1127znZFD5dwxulU19EBmXOFtdBNi8jw6=w1200", "img": "https://lh3.googleusercontent.com/d/1127znZFD5dwxulU19EBmXOFtdBNi8jw6=w600"}, "104": {"sku": "SM-104", "cat": "الجنوط والفرشة والفيبر والدواسات", "name": "طقم ظرف ٤٥٠ وات مستورد", "price": 75, "price_fmt": "75", "zoom": "https://lh3.googleusercontent.com/d/1pZ5p6jACpp4oLq0n9-cGPnlT5nSxKnhJ=w1200", "img": "https://lh3.googleusercontent.com/d/1pZ5p6jACpp4oLq0n9-cGPnlT5nSxKnhJ=w600"}, "105": {"sku": "SM-105", "cat": "الجنوط والفرشة والفيبر والدواسات", "name": "صدر كواي بي ٤٥٠ وات", "price": 600, "price_fmt": "600", "zoom": "https://lh3.googleusercontent.com/d/1e_jkl6e4DGvzyEx2VtuLVdbXPP9H_kuT=w1200", "img": "https://lh3.googleusercontent.com/d/1e_jkl6e4DGvzyEx2VtuLVdbXPP9H_kuT=w600"}, "106": {"sku": "SM-106", "cat": "الجنوط والفرشة والفيبر والدواسات", "name": "صدر فيجوري ٤٥٠ وات", "price": 350, "price_fmt": "350", "zoom": "https://lh3.googleusercontent.com/d/1mgnb0gigIG7u0NgOfrVB3rDMY8SZqPa4=w1200", "img": "https://lh3.googleusercontent.com/d/1mgnb0gigIG7u0NgOfrVB3rDMY8SZqPa4=w600"}, "107": {"sku": "SM-107", "cat": "الجنوط والفرشة والفيبر والدواسات", "name": "رفرف أمامي بلاستيك متاح ٥ الوان ضد الكسر", "price": 275, "price_fmt": "275", "zoom": "https://lh3.googleusercontent.com/d/1vIBXvdA6vhazSIkYBaAwCiT8Rtsi_eeX=w1200", "img": "https://lh3.googleusercontent.com/d/1vIBXvdA6vhazSIkYBaAwCiT8Rtsi_eeX=w600"}, "108": {"sku": "SM-108", "cat": "الجنوط والفرشة والفيبر والدواسات", "name": "مسند ظهر كرسي خلفي لسكوتر كهربائي بحامل حديد (أحمر / أبيض / أسود)", "price": 350, "price_fmt": "350", "zoom": "https://lh3.googleusercontent.com/d/1WDdilbKA5Y3mRtCcJmRHJ4LG-QTxvLwy=w1200", "img": "https://lh3.googleusercontent.com/d/1WDdilbKA5Y3mRtCcJmRHJ4LG-QTxvLwy=w600"}, "109": {"sku": "SM-109", "cat": "الجنوط والفرشة والفيبر والدواسات", "name": "طقم دواسات أقدام معدن (HAWA - KEET VR200T)", "price": 450, "price_fmt": "450", "zoom": "https://lh3.googleusercontent.com/d/1T5o4LwOI5yWg9bgzLq1rPk4QPaTdRmvf=w1200", "img": "https://lh3.googleusercontent.com/d/1T5o4LwOI5yWg9bgzLq1rPk4QPaTdRmvf=w600"}, "110": {"sku": "SM-110", "cat": "الجنوط والفرشة والفيبر والدواسات", "name": "طقم دواسات ٦٥٠ وات", "price": 200, "price_fmt": "200", "zoom": "https://lh3.googleusercontent.com/d/1ArFTrMt3H-qjWjHgQaKhYwwTiPlJSB0d=w1200", "img": "https://lh3.googleusercontent.com/d/1ArFTrMt3H-qjWjHgQaKhYwwTiPlJSB0d=w600"}, "111": {"sku": "SM-111", "cat": "الجنوط والفرشة والفيبر والدواسات", "name": "دواسة امامي ٤٥٠ وات", "price": 125, "price_fmt": "125", "zoom": "https://lh3.googleusercontent.com/d/13TOWzl_0XMh-zZLi5VYvNq7uK-wst9uj=w1200", "img": "https://lh3.googleusercontent.com/d/13TOWzl_0XMh-zZLi5VYvNq7uK-wst9uj=w600"}, "112": {"sku": "SM-112", "cat": "الجنوط والفرشة والفيبر والدواسات", "name": "طقم دواسات خلفي حديد وي بلاستيك", "price": 225, "price_fmt": "225", "zoom": "https://lh3.googleusercontent.com/d/1pFdW1QWSmPcdJF4qBYW-dKD_Q_BrhzC2=w1200", "img": "https://lh3.googleusercontent.com/d/1pFdW1QWSmPcdJF4qBYW-dKD_Q_BrhzC2=w600"}, "113": {"sku": "SM-113", "cat": "الجنوط والفرشة والفيبر والدواسات", "name": "حماله نص معدن نيكل ٤٥٠ وات", "price": 200, "price_fmt": "200", "zoom": "https://lh3.googleusercontent.com/d/1XeaLj8bKvq5ba6qyfYLWAtUEzGgZjXSN=w1200", "img": "https://lh3.googleusercontent.com/d/1XeaLj8bKvq5ba6qyfYLWAtUEzGgZjXSN=w600"}, "114": {"sku": "SM-114", "cat": "الجنوط والفرشة والفيبر والدواسات", "name": "سنادة جانبية (حمالة جنب) سكوتر كهربائي مقاس 16 بوصة بالسوستة والمسمار", "price": 80, "price_fmt": "80", "zoom": "https://lh3.googleusercontent.com/d/1oJuN3M3w5b3hPc8z77WLlwX17AudWxQP=w1200", "img": "https://lh3.googleusercontent.com/d/1oJuN3M3w5b3hPc8z77WLlwX17AudWxQP=w600"}, "115": {"sku": "SM-115", "cat": "الجنوط والفرشة والفيبر والدواسات", "name": "سوستة حمالة (سنتر / جنب) حديد مجلفن", "price": 15, "price_fmt": "15", "zoom": "https://lh3.googleusercontent.com/d/1Mx6_40qDnRtyEt4Cyy92oZ045ELfT4Bh=w1200", "img": "https://lh3.googleusercontent.com/d/1Mx6_40qDnRtyEt4Cyy92oZ045ELfT4Bh=w600"}, "116": {"sku": "SM-116", "cat": "الجنوط والفرشة والفيبر والدواسات", "name": "حامل موبايل للسكوتر والموتوسيكل (يركب على المراية)", "price": 150, "price_fmt": "150", "zoom": "https://lh3.googleusercontent.com/d/1GssAXA_jG0O9trZhV6OCZuxfdciGuZZu=w1200", "img": "https://lh3.googleusercontent.com/d/1GssAXA_jG0O9trZhV6OCZuxfdciGuZZu=w600"}, "117": {"sku": "SM-117", "cat": "الضفائر والكابلات وسوكتات الشحن", "name": "كبل اكس رود واسكيلر ٣٠٠٠ وات", "price": 1700, "price_fmt": "1,700", "zoom": "https://lh3.googleusercontent.com/d/1QliXPvuO4XfcRUQ2a6gcySyz3k8yu48e=w1200", "img": "https://lh3.googleusercontent.com/d/1QliXPvuO4XfcRUQ2a6gcySyz3k8yu48e=w600"}, "118": {"sku": "SM-118", "cat": "الضفائر والكابلات وسوكتات الشحن", "name": "سوكت بطارية اكس رود واسكيلر ٣٠٠٠ وات", "price": 1000, "price_fmt": "1,000", "zoom": "https://lh3.googleusercontent.com/d/1nNs8Q9PzWhZcSSUpirYhlkbHDsHEZw98=w1200", "img": "https://lh3.googleusercontent.com/d/1nNs8Q9PzWhZcSSUpirYhlkbHDsHEZw98=w600"}, "119": {"sku": "SM-119", "cat": "الجنوط والفرشة والفيبر والدواسات", "name": "كاوتش ١٤/٢٥٠ اسكوتر كواي بي / فيجوري", "price": 400, "price_fmt": "400", "zoom": "https://lh3.googleusercontent.com/d/1s__ilK5IT3oGw2AC2aFzTSYVg9ZD74bR=w1200", "img": "https://lh3.googleusercontent.com/d/1s__ilK5IT3oGw2AC2aFzTSYVg9ZD74bR=w600"}, "120": {"sku": "SM-120", "cat": "الشواحن ومحولات الفولت", "name": "بطارية ١٢/٢٠", "price": 1700, "price_fmt": "1,700", "zoom": "https://lh3.googleusercontent.com/d/1bJMPFPMx-SYiZehd5Z78D2yMR3tBQA-T=w1200", "img": "https://lh3.googleusercontent.com/d/1bJMPFPMx-SYiZehd5Z78D2yMR3tBQA-T=w600"}, "121": {"sku": "SM-121", "cat": "الشواحن ومحولات الفولت", "name": "بطارية ١٢/٢٥", "price": 2000, "price_fmt": "2,000", "zoom": "https://lh3.googleusercontent.com/d/1wriIsxrGcPoCCZUERaDWhWgsKgX4BGXA=w1200", "img": "https://lh3.googleusercontent.com/d/1wriIsxrGcPoCCZUERaDWhWgsKgX4BGXA=w600"}};
     let activeCat = 'ALL';
+    let cart = {};
+    try {
+      cart = JSON.parse(localStorage.getItem('sm_cart_v1') || '{}');
+    } catch(e) { cart = {}; }
+
+    function saveCart() {
+      try { localStorage.setItem('sm_cart_v1', JSON.stringify(cart)); } catch(e) {}
+    }
+
+    function renderSlot(idx) {
+      const slot = document.getElementById('slot-' + idx);
+      if (!slot) return;
+      const qty = cart[idx] || 0;
+      if (qty <= 0) {
+        slot.innerHTML = `<button class="add-btn" onclick="changeQty(${idx}, 1)">+ أضف للسلة</button>`;
+      } else {
+        slot.innerHTML = `<div class="stepper">
+          <button class="step-btn" onclick="changeQty(${idx}, 1)">+</button>
+          <span class="step-qty">${qty}</span>
+          <button class="step-btn" onclick="changeQty(${idx}, -1)">-</button>
+        </div>`;
+      }
+    }
+
+    function updateCartUI() {
+      let totalQty = 0;
+      let totalPrice = 0;
+      for (const [id, q] of Object.entries(cart)) {
+        if (q > 0 && ITEMS[id]) {
+          totalQty += q;
+          totalPrice += q * ITEMS[id].price;
+        }
+      }
+      const bar = document.getElementById('cartBar');
+      if (totalQty > 0) {
+        bar.classList.add('open');
+        document.getElementById('cartSummary').innerHTML =
+          `🛒 السلة: <span>${totalQty} قطعة</span> | الإجمالي: <span>${totalPrice.toLocaleString()} ج.م</span>`;
+      } else {
+        bar.classList.remove('open');
+      }
+      if (document.getElementById('cartModal').classList.contains('open')) {
+        renderCartModal();
+      }
+    }
+
+    function changeQty(idx, delta) {
+      const next = (cart[idx] || 0) + delta;
+      if (next <= 0) {
+        delete cart[idx];
+      } else {
+        cart[idx] = next;
+      }
+      saveCart();
+      renderSlot(idx);
+      updateCartUI();
+      if (currentZoomIdx === idx) renderModalSlot(idx);
+    }
 
     function setCat(cat, btn) {
       activeCat = cat;
@@ -2776,9 +3228,25 @@
       });
     }
 
+    let currentZoomIdx = null;
+    function renderModalSlot(idx) {
+      const mSlot = document.getElementById('mSlot');
+      const qty = cart[idx] || 0;
+      if (qty <= 0) {
+        mSlot.innerHTML = `<button class="add-btn" style="padding:8px 16px;font-size:0.95rem;" onclick="changeQty(${idx}, 1)">+ أضف للسلة</button>`;
+      } else {
+        mSlot.innerHTML = `<div class="stepper">
+          <button class="step-btn" onclick="changeQty(${idx}, 1)">+</button>
+          <span class="step-qty">${qty}</span>
+          <button class="step-btn" onclick="changeQty(${idx}, -1)">-</button>
+        </div>`;
+      }
+    }
+
     function openZoom(idx) {
       const it = ITEMS[idx];
       if (!it) return;
+      currentZoomIdx = idx;
       const cardImg = document.querySelector(`.card[data-idx="${idx}"] img`);
       const mImg = document.getElementById('mImg');
       mImg.onerror = function() {
@@ -2789,18 +3257,98 @@
       mImg.src = it.zoom;
       document.getElementById('mMeta').textContent = `#${idx} | ${it.sku} — ${it.cat}`;
       document.getElementById('mTitle').textContent = it.name;
-      document.getElementById('mPrice').textContent = `السعر ${it.price} ج.م`;
-      document.getElementById('mWa').href = `https://wa.me/201091862828?text=${encodeURIComponent('السلام عليكم، محتاج ' + it.sku + ' - ' + it.name)}`;
+      document.getElementById('mPrice').textContent = `السعر ${it.price_fmt} ج.م`;
+      renderModalSlot(idx);
       document.getElementById('zoomModal').classList.add('open');
     }
 
     function closeZoom() {
+      currentZoomIdx = null;
       document.getElementById('zoomModal').classList.remove('open');
     }
 
+    function renderCartModal() {
+      const box = document.getElementById('cartItems');
+      const entries = Object.entries(cart).filter(([id, q]) => q > 0 && ITEMS[id]);
+      if (entries.length === 0) {
+        box.innerHTML = '<div style="text-align:center;padding:24px;color:#64748b;">السلة فارغة حالياً</div>';
+        document.getElementById('cartTotalTxt').textContent = '0 ج.م';
+        return;
+      }
+      let html = '';
+      let total = 0;
+      for (const [id, q] of entries) {
+        const it = ITEMS[id];
+        const sub = q * it.price;
+        total += sub;
+        html += `<div class="cart-row">
+          <div class="cart-row-info">
+            <div class="cart-row-title">${it.sku} — ${it.name}</div>
+            <div class="cart-row-sub">${q} × ${it.price_fmt} = <strong>${sub.toLocaleString()} ج.م</strong></div>
+          </div>
+          <div class="stepper">
+            <button class="step-btn" onclick="changeQty(${id}, 1)">+</button>
+            <span class="step-qty">${q}</span>
+            <button class="step-btn" onclick="changeQty(${id}, -1)">-</button>
+          </div>
+          <button class="cart-del" onclick="changeQty(${id}, -${q})">حذف</button>
+        </div>`;
+      }
+      box.innerHTML = html;
+      document.getElementById('cartTotalTxt').textContent = `${total.toLocaleString()} ج.م`;
+    }
+
+    function openCart() {
+      renderCartModal();
+      document.getElementById('cartModal').classList.add('open');
+    }
+
+    function closeCart() {
+      document.getElementById('cartModal').classList.remove('open');
+    }
+
+    function clearCart() {
+      const keys = Object.keys(cart);
+      cart = {};
+      saveCart();
+      keys.forEach(k => renderSlot(Number(k)));
+      updateCartUI();
+      closeCart();
+    }
+
+    function sendOrderWA() {
+      const entries = Object.entries(cart).filter(([id, q]) => q > 0 && ITEMS[id]);
+      if (entries.length === 0) return;
+      const cname = document.getElementById('custName').value.trim();
+      const cnote = document.getElementById('custNote').value.trim();
+      let lines = ['*طلب جديد — اسكوتر مصر (سعر خاص للجملة)*'];
+      if (cname) lines.push(`العميل: ${cname}`);
+      if (cnote) lines.push(`ملاحظات / العنوان: ${cnote}`);
+      lines.push('--------------------------------');
+      let totalQty = 0;
+      let totalPrice = 0;
+      entries.forEach(([id, q], i) => {
+        const it = ITEMS[id];
+        const sub = q * it.price;
+        totalQty += q;
+        totalPrice += sub;
+        lines.push(`${i + 1}. *${it.sku}* | ${it.name}`);
+        lines.push(`   الكمية: ${q} × ${it.price_fmt} = ${sub.toLocaleString()} ج.م`);
+      });
+      lines.push('--------------------------------');
+      lines.push(`*إجمالي القطع:* ${totalQty}`);
+      lines.push(`*الإجمالي الكلي:* ${totalPrice.toLocaleString()} ج.م`);
+      const url = `https://wa.me/201091862828?text=${encodeURIComponent(lines.join('\n'))}`;
+      window.open(url, '_blank');
+    }
+
     document.addEventListener('keydown', e => {
-      if (e.key === 'Escape') closeZoom();
+      if (e.key === 'Escape') { closeZoom(); closeCart(); }
     });
+
+    // Restore saved cart on load
+    Object.keys(cart).forEach(k => renderSlot(Number(k)));
+    updateCartUI();
   </script>
 </body>
 </html>
