@@ -4143,7 +4143,7 @@
           <label class="ship-opt" id="shipOptPost"><input type="radio" name="shipMethod" value="post" onchange="setShip('post')"><span class="ship-txt"><span class="ship-main">البريد السريع المصري</span><span class="ship-sub">١٠٠ جنيه تتزود على إجمالي الأوردر</span></span></label>
           <label class="ship-opt" id="shipOptArgent"><input type="radio" name="shipMethod" value="argent" onchange="setShip('argent')"><span class="ship-txt"><span class="ship-main">شركة أرجنت</span><span class="ship-sub">العميل بيدفع الشحن للمندوب</span></span></label>
           <label class="ship-opt" id="shipOptBus"><input type="radio" name="shipMethod" value="bus" onchange="setShip('bus')"><span class="ship-txt"><span class="ship-main">موقف عبود أو السلام</span><span class="ship-sub">١٠٠ جنيه تتزود على إجمالي الأوردر</span></span></label>
-          <label class="ship-opt" id="shipOptConnect" style="display:none;"><input type="radio" name="shipMethod" value="connect" onchange="setShip('connect')"><span class="ship-txt"><span class="ship-main">أوبر كونكت</span><span class="ship-sub">داخل القاهرة — العميل بيدفع الشحن للسواق</span></span></label>
+          <label class="ship-opt" id="shipOptConnect" style="display:none;"><input type="radio" name="shipMethod" value="connect" onchange="setShip('connect')"><span class="ship-txt"><span class="ship-main">أوبر كونكت</span><span class="ship-sub">القاهرة والقليوبية والجيزة — العميل بيدفع الشحن للسواق</span></span></label>
           <div id="locWrap" style="display:none;">
             <div class="ship-note" style="margin-top:8px;">لوكيشن الاستلام (مطلوب لأوبر كونكت)</div>
             <input type="text" id="custLoc" placeholder="لينك جوجل مابس أو وصف المكان">
@@ -4176,7 +4176,7 @@
       { id: 'post', short: 'البريد السريع المصري', fee: 100, label: 'البريد السريع المصري', note: '+ 100 ج.م على الإجمالي' },
       { id: 'argent', short: 'شركة أرجنت', fee: 0, label: 'شركة أرجنت', note: 'العميل بيدفع الشحن للمندوب' },
       { id: 'bus', short: 'موقف عبود أو السلام', fee: 100, label: 'موقف عبود أو السلام', note: '+ 100 ج.م على الإجمالي' },
-      { id: 'connect', short: 'أوبر كونكت', fee: 0, label: 'أوبر كونكت', note: 'العميل بيدفع الشحن للسواق', cairoOnly: true },
+      { id: 'connect', short: 'أوبر كونكت', fee: 0, label: 'أوبر كونكت', note: 'العميل بيدفع الشحن للسواق', govs: ['القاهرة', 'القليوبية', 'الجيزة'] },
     ];
     let shipMethod = 'post';
     function currentShip() {
@@ -4192,11 +4192,17 @@
       return el ? el.value : '';
     }
 
+    const CONNECT_GOVS = ['القاهرة', 'القليوبية', 'الجيزة'];
+
+    function connectAllowed() {
+      return CONNECT_GOVS.includes(selectedGov());
+    }
+
     function syncShipUI() {
-      const isCairo = selectedGov() === 'القاهرة';
+      const allowConnect = connectAllowed();
       const connectLabel = document.getElementById('shipOptConnect');
-      if (connectLabel) connectLabel.style.display = isCairo ? '' : 'none';
-      if (!isCairo && shipMethod === 'connect') shipMethod = 'post';
+      if (connectLabel) connectLabel.style.display = allowConnect ? '' : 'none';
+      if (!allowConnect && shipMethod === 'connect') shipMethod = 'post';
       const locWrap = document.getElementById('locWrap');
       if (locWrap) locWrap.style.display = (shipMethod === 'connect') ? 'block' : 'none';
       document.querySelectorAll('.ship-opt').forEach(el => {
@@ -4214,7 +4220,7 @@
 
     function setShip(id) {
       if (!SHIP_OPTIONS.some(o => o.id === id)) id = 'post';
-      if (id === 'connect' && selectedGov() !== 'القاهرة') id = 'post';
+      if (id === 'connect' && !connectAllowed()) id = 'post';
       shipMethod = id;
       try { localStorage.setItem('sm_ship_v1', id); } catch(e) {}
       syncShipUI();
