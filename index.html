@@ -623,6 +623,15 @@
       font-weight: 800;
       margin-bottom: 10px;
     }
+    .cart-breakdown {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 0.95rem;
+      color: #475569;
+      margin-bottom: 8px;
+    }
+    .cart-breakdown strong { color: var(--navy); }
     .cart-btns { display: flex; gap: 8px; }
     .send-wa-btn {
       flex: 1;
@@ -3868,6 +3877,7 @@
         </div>
       </div>
       <div class="cart-footer">
+        <div class="cart-breakdown" id="cartBreakdown" style="display:none;"></div>
         <div class="cart-total-line">
           <span>الإجمالي الكلي:</span>
           <span id="cartTotalTxt">0 ج.م</span>
@@ -3893,6 +3903,7 @@
       { id: 'argent', label: 'أرجنت — العميل بيدفع للمندوب' },
       { id: 'bus', label: 'موقف عبود / السلام — ١٠٠ جنيه للمندوب + العميل بيحاسب السواق عند الوصول' },
     ];
+    const BUS_FEE = 100;
     let shipMethod = 'post';
     try {
       const savedShip = localStorage.getItem('sm_ship_v1');
@@ -3909,6 +3920,7 @@
         el.classList.toggle('on', !!on);
         if (input) input.checked = !!on;
       });
+      updateCartUI();
     }
 
     function saveCart() {
@@ -3940,10 +3952,12 @@
         }
       }
       const bar = document.getElementById('cartBar');
+      const barFee = shipMethod === 'bus' ? BUS_FEE : 0;
       if (totalQty > 0) {
         bar.classList.add('open');
         document.getElementById('cartSummary').innerHTML =
-          `🛒 السلة: <span>${totalQty} قطعة</span> | الإجمالي: <span>${totalPrice.toLocaleString()} ج.م</span>`;
+          `🛒 السلة: <span>${totalQty} قطعة</span> | الإجمالي: <span>${(totalPrice + barFee).toLocaleString()} ج.م</span>`
+          + (barFee ? ` <span style="font-size:12px;opacity:.85;">(شامل الشحن ١٠٠)</span>` : '');
       } else {
         bar.classList.remove('open');
       }
@@ -4083,6 +4097,9 @@
       if (entries.length === 0) {
         box.innerHTML = '<div style="text-align:center;padding:24px;color:#64748b;">السلة فارغة حالياً</div>';
         document.getElementById('cartTotalTxt').textContent = '0 ج.م';
+        const brkEmpty = document.getElementById('cartBreakdown');
+        brkEmpty.innerHTML = '';
+        brkEmpty.style.display = 'none';
         return;
       }
       let html = '';
@@ -4105,7 +4122,17 @@
         </div>`;
       }
       box.innerHTML = html;
-      document.getElementById('cartTotalTxt').textContent = `${total.toLocaleString()} ج.م`;
+      const shipFee = shipMethod === 'bus' ? BUS_FEE : 0;
+      const brk = document.getElementById('cartBreakdown');
+      if (shipFee > 0) {
+        brk.innerHTML = `<div>تمن القطع: <strong>${total.toLocaleString()} ج.م</strong></div>`
+          + `<div>+ الشحن (موقف عبود / السلام): <strong>${shipFee.toLocaleString()} ج.م</strong></div>`;
+        brk.style.display = 'flex';
+      } else {
+        brk.innerHTML = '';
+        brk.style.display = 'none';
+      }
+      document.getElementById('cartTotalTxt').textContent = `${(total + shipFee).toLocaleString()} ج.م`;
     }
 
     function openCart() {
@@ -4149,7 +4176,12 @@
       lines.push('--------------------------------');
       lines.push(`*الشحن:* ${(SHIP_OPTIONS.find(o => o.id === shipMethod) || SHIP_OPTIONS[0]).label}`);
       lines.push(`*إجمالي القطع:* ${totalQty}`);
-      lines.push(`*الإجمالي الكلي:* ${totalPrice.toLocaleString()} ج.م`);
+      const waFee = shipMethod === 'bus' ? BUS_FEE : 0;
+      if (waFee > 0) {
+        lines.push(`*تمن القطع:* ${totalPrice.toLocaleString()} ج.م`);
+        lines.push(`*الشحن:* ${waFee.toLocaleString()} ج.م`);
+      }
+      lines.push(`*الإجمالي الكلي:* ${(totalPrice + waFee).toLocaleString()} ج.م`);
       const url = `https://wa.me/201091862828?text=${encodeURIComponent(lines.join('\n'))}`;
       window.location.href = url;
     }
