@@ -3899,12 +3899,14 @@
     } catch(e) { cart = {}; }
 
     const SHIP_OPTIONS = [
-      { id: 'post', label: 'البريد المصري — ١٠٠ لـ ١٥٠ جنيه حسب الوزن' },
-      { id: 'argent', label: 'أرجنت — العميل بيدفع للمندوب' },
-      { id: 'bus', label: 'موقف عبود / السلام — ١٠٠ جنيه للمندوب + العميل بيحاسب السواق عند الوصول' },
+      { id: 'post', short: 'البريد المصري', fee: 100, label: 'البريد المصري — ١٠٠ لـ ١٥٠ جنيه حسب الوزن' },
+      { id: 'argent', short: 'أرجنت', fee: 0, label: 'أرجنت — العميل بيدفع للمندوب' },
+      { id: 'bus', short: 'موقف عبود / السلام', fee: 100, label: 'موقف عبود / السلام — ١٠٠ جنيه للمندوب + العميل بيحاسب السواق عند الوصول' },
     ];
-    const BUS_FEE = 100;
     let shipMethod = 'post';
+    function currentShip() {
+      return SHIP_OPTIONS.find(o => o.id === shipMethod) || SHIP_OPTIONS[0];
+    }
     try {
       const savedShip = localStorage.getItem('sm_ship_v1');
       if (savedShip && SHIP_OPTIONS.some(o => o.id === savedShip)) shipMethod = savedShip;
@@ -3952,7 +3954,7 @@
         }
       }
       const bar = document.getElementById('cartBar');
-      const barFee = shipMethod === 'bus' ? BUS_FEE : 0;
+      const barFee = currentShip().fee;
       if (totalQty > 0) {
         bar.classList.add('open');
         document.getElementById('cartSummary').innerHTML =
@@ -4122,11 +4124,11 @@
         </div>`;
       }
       box.innerHTML = html;
-      const shipFee = shipMethod === 'bus' ? BUS_FEE : 0;
+      const shipFee = currentShip().fee;
       const brk = document.getElementById('cartBreakdown');
       if (shipFee > 0) {
         brk.innerHTML = `<div>تمن القطع: <strong>${total.toLocaleString()} ج.م</strong></div>`
-          + `<div>+ الشحن (موقف عبود / السلام): <strong>${shipFee.toLocaleString()} ج.م</strong></div>`;
+          + `<div>+ الشحن (${currentShip().short}): <strong>${shipFee.toLocaleString()} ج.م</strong></div>`;
         brk.style.display = 'flex';
       } else {
         brk.innerHTML = '';
@@ -4174,9 +4176,9 @@
         lines.push(`   الكمية: ${q} × ${it.price_fmt} = ${sub.toLocaleString()} ج.م`);
       });
       lines.push('--------------------------------');
-      lines.push(`*الشحن:* ${(SHIP_OPTIONS.find(o => o.id === shipMethod) || SHIP_OPTIONS[0]).label}`);
+      lines.push(`*الشحن:* ${currentShip().label}`);
       lines.push(`*إجمالي القطع:* ${totalQty}`);
-      const waFee = shipMethod === 'bus' ? BUS_FEE : 0;
+      const waFee = currentShip().fee;
       if (waFee > 0) {
         lines.push(`*تمن القطع:* ${totalPrice.toLocaleString()} ج.م`);
         lines.push(`*الشحن:* ${waFee.toLocaleString()} ج.م`);
