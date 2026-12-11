@@ -3871,6 +3871,7 @@
       <div class="cart-items" id="cartItems"></div>
       <div class="cart-form">
         <input type="text" id="custName" placeholder="اسم العميل أو المحل (اختياري)">
+        <input type="tel" id="custPhone" inputmode="tel" placeholder="رقم الموبايل (اختياري)">
         <input type="text" id="custNote" placeholder="العنوان أو أي ملاحظات (اختياري)">
         <div class="ship-box">
           <div class="ship-note">الشحن على العميل — اختار طريقة الشحن</div>
@@ -4163,11 +4164,13 @@
       const entries = Object.entries(cart).filter(([id, q]) => q > 0 && ITEMS[id]);
       if (entries.length === 0) return;
       const cname = document.getElementById('custName').value.trim();
+      const cphone = document.getElementById('custPhone').value.trim();
       const cnote = document.getElementById('custNote').value.trim();
       const ship = currentShip();
       let lines = ['*طلب جديد — اسكوتر مصر (سعر خاص للجملة)*'];
       lines.push(`*الشحن:* ${ship.label} (${ship.note})`);
       if (cname) lines.push(`العميل: ${cname}`);
+      if (cphone) lines.push(`الموبايل: ${cphone}`);
       if (cnote) lines.push(`ملاحظات / العنوان: ${cnote}`);
       lines.push('--------------------------------');
       let totalQty = 0;
