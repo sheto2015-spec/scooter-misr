@@ -573,7 +573,9 @@
       cursor: pointer;
     }
     .cart-form { padding: 10px 14px; background: #f8fafc; border-top: 1px solid #e2e8f0; }
-    .cart-form input {
+    .cart-form input,
+    .cart-form select,
+    .cart-form textarea {
       width: 100%;
       padding: 8px 10px;
       border: 1px solid var(--border);
@@ -581,6 +583,8 @@
       margin-bottom: 8px;
       font-family: inherit;
       font-size: 0.9rem;
+      background: #fff;
+      color: inherit;
     }
     .modal-desc {
       font-size: 0.92rem;
@@ -4103,12 +4107,47 @@
       <div class="cart-form">
         <input type="text" id="custName" placeholder="اسم العميل أو المحل (اختياري)">
         <input type="tel" id="custPhone" inputmode="tel" placeholder="رقم الموبايل (اختياري)">
+        <select id="custGov" onchange="onGovChange()">
+          <option value="">المحافظة (اختياري)</option>
+          <option value="القاهرة">القاهرة</option>
+          <option value="الجيزة">الجيزة</option>
+          <option value="القليوبية">القليوبية</option>
+          <option value="الإسكندرية">الإسكندرية</option>
+          <option value="البحيرة">البحيرة</option>
+          <option value="الغربية">الغربية</option>
+          <option value="المنوفية">المنوفية</option>
+          <option value="الشرقية">الشرقية</option>
+          <option value="الدقهلية">الدقهلية</option>
+          <option value="كفر الشيخ">كفر الشيخ</option>
+          <option value="دمياط">دمياط</option>
+          <option value="بورسعيد">بورسعيد</option>
+          <option value="الإسماعيلية">الإسماعيلية</option>
+          <option value="السويس">السويس</option>
+          <option value="شمال سيناء">شمال سيناء</option>
+          <option value="جنوب سيناء">جنوب سيناء</option>
+          <option value="البحر الأحمر">البحر الأحمر</option>
+          <option value="الفيوم">الفيوم</option>
+          <option value="بني سويف">بني سويف</option>
+          <option value="المنيا">المنيا</option>
+          <option value="أسيوط">أسيوط</option>
+          <option value="سوهاج">سوهاج</option>
+          <option value="قنا">قنا</option>
+          <option value="الأقصر">الأقصر</option>
+          <option value="أسوان">أسوان</option>
+          <option value="الوادي الجديد">الوادي الجديد</option>
+          <option value="مطروح">مطروح</option>
+        </select>
         <input type="text" id="custNote" placeholder="العنوان أو أي ملاحظات (اختياري)">
         <div class="ship-box">
           <div class="ship-note">الشحن على العميل — اختار طريقة الشحن</div>
           <label class="ship-opt" id="shipOptPost"><input type="radio" name="shipMethod" value="post" onchange="setShip('post')"><span class="ship-txt"><span class="ship-main">البريد السريع المصري</span><span class="ship-sub">١٠٠ جنيه تتزود على إجمالي الأوردر</span></span></label>
           <label class="ship-opt" id="shipOptArgent"><input type="radio" name="shipMethod" value="argent" onchange="setShip('argent')"><span class="ship-txt"><span class="ship-main">شركة أرجنت</span><span class="ship-sub">العميل بيدفع الشحن للمندوب</span></span></label>
           <label class="ship-opt" id="shipOptBus"><input type="radio" name="shipMethod" value="bus" onchange="setShip('bus')"><span class="ship-txt"><span class="ship-main">موقف عبود أو السلام</span><span class="ship-sub">١٠٠ جنيه تتزود على إجمالي الأوردر</span></span></label>
+          <label class="ship-opt" id="shipOptConnect" style="display:none;"><input type="radio" name="shipMethod" value="connect" onchange="setShip('connect')"><span class="ship-txt"><span class="ship-main">أوبر كونكت</span><span class="ship-sub">داخل القاهرة — العميل بيدفع الشحن للسواق</span></span></label>
+          <div id="locWrap" style="display:none;">
+            <div class="ship-note" style="margin-top:8px;">لوكيشن الاستلام (مطلوب لأوبر كونكت)</div>
+            <input type="text" id="custLoc" placeholder="لينك جوجل مابس أو وصف المكان">
+          </div>
         </div>
       </div>
       <div class="cart-footer">
@@ -4137,6 +4176,7 @@
       { id: 'post', short: 'البريد السريع المصري', fee: 100, label: 'البريد السريع المصري', note: '+ 100 ج.م على الإجمالي' },
       { id: 'argent', short: 'شركة أرجنت', fee: 0, label: 'شركة أرجنت', note: 'العميل بيدفع الشحن للمندوب' },
       { id: 'bus', short: 'موقف عبود أو السلام', fee: 100, label: 'موقف عبود أو السلام', note: '+ 100 ج.م على الإجمالي' },
+      { id: 'connect', short: 'أوبر كونكت', fee: 0, label: 'أوبر كونكت', note: 'العميل بيدفع الشحن للسواق', cairoOnly: true },
     ];
     let shipMethod = 'post';
     function currentShip() {
@@ -4147,16 +4187,37 @@
       if (savedShip && SHIP_OPTIONS.some(o => o.id === savedShip)) shipMethod = savedShip;
     } catch(e) {}
 
-    function setShip(id) {
-      if (!SHIP_OPTIONS.some(o => o.id === id)) id = 'post';
-      shipMethod = id;
-      try { localStorage.setItem('sm_ship_v1', id); } catch(e) {}
+    function selectedGov() {
+      const el = document.getElementById('custGov');
+      return el ? el.value : '';
+    }
+
+    function syncShipUI() {
+      const isCairo = selectedGov() === 'القاهرة';
+      const connectLabel = document.getElementById('shipOptConnect');
+      if (connectLabel) connectLabel.style.display = isCairo ? '' : 'none';
+      if (!isCairo && shipMethod === 'connect') shipMethod = 'post';
+      const locWrap = document.getElementById('locWrap');
+      if (locWrap) locWrap.style.display = (shipMethod === 'connect') ? 'block' : 'none';
       document.querySelectorAll('.ship-opt').forEach(el => {
         const input = el.querySelector('input');
-        const on = input && input.value === id;
+        const on = input && input.value === shipMethod;
         el.classList.toggle('on', !!on);
         if (input) input.checked = !!on;
       });
+    }
+
+    function onGovChange() {
+      syncShipUI();
+      updateCartUI();
+    }
+
+    function setShip(id) {
+      if (!SHIP_OPTIONS.some(o => o.id === id)) id = 'post';
+      if (id === 'connect' && selectedGov() !== 'القاهرة') id = 'post';
+      shipMethod = id;
+      try { localStorage.setItem('sm_ship_v1', id); } catch(e) {}
+      syncShipUI();
       updateCartUI();
     }
 
@@ -4391,15 +4452,23 @@
       closeCart();
     }
 
-    function sendOrderWA() {
+    function buildOrderLines() {
       const entries = Object.entries(cart).filter(([id, q]) => q > 0 && ITEMS[id]);
-      if (entries.length === 0) return;
+      if (entries.length === 0) return null;
       const cname = document.getElementById('custName').value.trim();
       const cphone = document.getElementById('custPhone').value.trim();
       const cnote = document.getElementById('custNote').value.trim();
       const ship = currentShip();
+      const locEl = document.getElementById('custLoc');
+      const loc = locEl ? locEl.value.trim() : '';
+      if (ship.id === 'connect' && !loc) {
+        alert('لازم تكتب لوكيشن الاستلام لأوبر كونكت (لينك جوجل مابس أو وصف المكان).');
+        if (locEl) locEl.focus();
+        return null;
+      }
       let lines = ['*طلب جديد — اسكوتر مصر (سعر خاص للجملة)*'];
       lines.push(`*الشحن:* ${ship.label} (${ship.note})`);
+      if (ship.id === 'connect') lines.push(`*لوكيشن الاستلام:* ${loc}`);
       if (cname) lines.push(`العميل: ${cname}`);
       if (cphone) lines.push(`الموبايل: ${cphone}`);
       if (cnote) lines.push(`ملاحظات / العنوان: ${cnote}`);
@@ -4422,6 +4491,12 @@
         lines.push(`*قيمة الشحن:* ${waFee.toLocaleString()} ج.م`);
       }
       lines.push(`*الإجمالي الكلي:* ${(totalPrice + waFee).toLocaleString()} ج.م`);
+      return lines;
+    }
+
+    function sendOrderWA() {
+      const lines = buildOrderLines();
+      if (!lines) return;
       const url = `https://wa.me/201091862828?text=${encodeURIComponent(lines.join('\n'))}`;
       window.location.href = url;
     }
