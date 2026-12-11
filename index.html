@@ -168,6 +168,136 @@
       font-weight: 700;
       padding: 0 4px 10px;
     }
+    .new-sec {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .new-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .new-title {
+      font-weight: 800;
+      color: var(--navy);
+      font-size: 0.95rem;
+      border-right: 3px solid var(--gold);
+      padding-right: 8px;
+    }
+    .new-sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+    .new-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+    }
+    .new-card {
+      flex: 0 0 112px;
+      scroll-snap-align: start;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .new-img-wrap {
+      width: 100%;
+      height: 96px;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #ffffff;
+      cursor: zoom-in;
+    }
+    .new-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .new-name {
+      font-size: 0.72rem;
+      line-height: 1.35;
+      color: var(--text);
+      cursor: pointer;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: 1.95em;
+    }
+    .new-price {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #b45309;
+    }
+    .new-add {
+      border: 0;
+      background: var(--wa-green);
+      color: #ffffff;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.74rem;
+      padding: 5px 6px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .new-add.added { background: #0f766e; }
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .step {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 6px;
+    }
+    .step-num {
+      flex: 0 0 20px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--navy);
+      color: #ffffff;
+      font-size: 0.7rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .step-txt {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.25;
+    }
+    .ship-line {
+      grid-column: 1 / -1;
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-align: center;
+      padding-top: 2px;
+    }
     .grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -500,6 +630,21 @@
   <div class="search-bar">
     <input type="search" id="q" placeholder="ابحث باسم القطعة أو الرقم (مثال: شاحن، كنترول، 122)..." oninput="applyFilter()">
   </div>
+
+  <section class="new-sec" aria-label="وصل حديثاً">
+    <div class="new-head">
+      <span class="new-title">وصل حديثاً</span>
+      <span class="new-sub">آخر ١٥ صنف</span>
+    </div>
+    <div class="new-row" id="newRow"></div>
+  </section>
+
+  <section class="steps" aria-label="إزاي تطلب">
+    <div class="step"><span class="step-num">١</span><span class="step-txt">اختار القطعة</span></div>
+    <div class="step"><span class="step-num">٢</span><span class="step-txt">ضيفها للسلة</span></div>
+    <div class="step"><span class="step-num">٣</span><span class="step-txt">ابعت الطلب واتساب</span></div>
+    <div class="ship-line">بنشحن لكل محافظات مصر — الشحن حسب العنوان</div>
+  </section>
 
   <div class="cat-bar">
     <button class="cat-btn active" data-cat="ALL">الكل</button>
@@ -3650,6 +3795,42 @@
         btn.addEventListener('click', () => setCat(btn.dataset.cat, btn));
       });
       applyFilter();
+    })();
+
+    (function buildNewArrivals() {
+      const row = document.getElementById('newRow');
+      if (!row || typeof ITEMS === 'undefined') return;
+      const ids = Object.keys(ITEMS).map(Number).filter(n => !isNaN(n)).sort((a, b) => b - a).slice(0, 15);
+      const frag = document.createDocumentFragment();
+      ids.forEach(idx => {
+        const it = ITEMS[idx] || ITEMS[String(idx)];
+        if (!it) return;
+        const srcCard = document.querySelector('.card[data-idx="' + idx + '"] img');
+        const fb = srcCard && srcCard.dataset ? srcCard.dataset.fb : '';
+        const el = document.createElement('div');
+        el.className = 'new-card';
+        el.innerHTML = '<div class="new-img-wrap"><img src="' + it.zoom + '" alt="' + (it.sku || ('#' + idx)) + '" loading="lazy" decoding="async" width="112" height="96"></div>'
+          + '<div class="new-name">' + it.name + '</div>'
+          + '<div class="new-price">' + it.price_fmt + ' ج.م</div>'
+          + '<button class="new-add" type="button">+ للسلة</button>';
+        const img = el.querySelector('img');
+        if (fb) {
+          img.dataset.fb = fb;
+          img.addEventListener('error', () => { if (img.src !== fb) img.src = fb; });
+        }
+        const open = () => openZoom(idx);
+        el.querySelector('.new-img-wrap').addEventListener('click', open);
+        el.querySelector('.new-name').addEventListener('click', open);
+        const btn = el.querySelector('.new-add');
+        btn.addEventListener('click', () => {
+          changeQty(idx, 1);
+          btn.textContent = '✓ اتضافت';
+          btn.classList.add('added');
+          setTimeout(() => { btn.textContent = '+ للسلة'; btn.classList.remove('added'); }, 1500);
+        });
+        frag.appendChild(el);
+      });
+      row.appendChild(frag);
     })();
 
     let currentZoomIdx = null;
