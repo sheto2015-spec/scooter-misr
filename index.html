@@ -615,6 +615,9 @@
       accent-color: var(--navy);
     }
     .ship-opt.on { border-color: var(--navy); background: #eef2f7; }
+    .ship-txt { display: flex; flex-direction: column; gap: 1px; }
+    .ship-main { font-weight: 700; color: var(--navy); }
+    .ship-sub { font-size: 0.78rem; color: var(--muted); }
     .cart-footer { padding: 12px 14px; border-top: 1px solid #e2e8f0; }
     .cart-total-line {
       display: flex;
@@ -3871,9 +3874,9 @@
         <input type="text" id="custNote" placeholder="العنوان أو أي ملاحظات (اختياري)">
         <div class="ship-box">
           <div class="ship-note">الشحن على العميل — اختار طريقة الشحن</div>
-          <label class="ship-opt" id="shipOptPost"><input type="radio" name="shipMethod" value="post" onchange="setShip('post')"><span>البريد المصري — ١٠٠ لـ ١٥٠ جنيه حسب الوزن</span></label>
-          <label class="ship-opt" id="shipOptArgent"><input type="radio" name="shipMethod" value="argent" onchange="setShip('argent')"><span>أرجنت — العميل بيدفع للمندوب</span></label>
-          <label class="ship-opt" id="shipOptBus"><input type="radio" name="shipMethod" value="bus" onchange="setShip('bus')"><span>موقف عبود / السلام — ١٠٠ جنيه للمندوب + العميل بيحاسب السواق عند الوصول</span></label>
+          <label class="ship-opt" id="shipOptPost"><input type="radio" name="shipMethod" value="post" onchange="setShip('post')"><span class="ship-txt"><span class="ship-main">البريد السريع المصري</span><span class="ship-sub">١٠٠ جنيه تتزود على إجمالي الأوردر</span></span></label>
+          <label class="ship-opt" id="shipOptArgent"><input type="radio" name="shipMethod" value="argent" onchange="setShip('argent')"><span class="ship-txt"><span class="ship-main">شركة أرجنت</span><span class="ship-sub">العميل بيدفع الشحن للمندوب</span></span></label>
+          <label class="ship-opt" id="shipOptBus"><input type="radio" name="shipMethod" value="bus" onchange="setShip('bus')"><span class="ship-txt"><span class="ship-main">موقف عبود أو السلام</span><span class="ship-sub">١٠٠ جنيه تتزود على إجمالي الأوردر</span></span></label>
         </div>
       </div>
       <div class="cart-footer">
@@ -3899,9 +3902,9 @@
     } catch(e) { cart = {}; }
 
     const SHIP_OPTIONS = [
-      { id: 'post', short: 'البريد المصري', fee: 100, label: 'البريد المصري — ١٠٠ لـ ١٥٠ جنيه حسب الوزن' },
-      { id: 'argent', short: 'أرجنت', fee: 0, label: 'أرجنت — العميل بيدفع للمندوب' },
-      { id: 'bus', short: 'موقف عبود / السلام', fee: 100, label: 'موقف عبود / السلام — ١٠٠ جنيه للمندوب + العميل بيحاسب السواق عند الوصول' },
+      { id: 'post', short: 'البريد السريع المصري', fee: 100, label: 'البريد السريع المصري', note: '+ 100 ج.م على الإجمالي' },
+      { id: 'argent', short: 'شركة أرجنت', fee: 0, label: 'شركة أرجنت', note: 'العميل بيدفع الشحن للمندوب' },
+      { id: 'bus', short: 'موقف عبود أو السلام', fee: 100, label: 'موقف عبود أو السلام', note: '+ 100 ج.م على الإجمالي' },
     ];
     let shipMethod = 'post';
     function currentShip() {
@@ -4163,7 +4166,7 @@
       const cnote = document.getElementById('custNote').value.trim();
       const ship = currentShip();
       let lines = ['*طلب جديد — اسكوتر مصر (سعر خاص للجملة)*'];
-      lines.push(`*الشحن:* ${ship.label}${ship.fee > 0 ? ` (+ ${ship.fee.toLocaleString()} ج.م)` : ''}`);
+      lines.push(`*الشحن:* ${ship.label} (${ship.note})`);
       if (cname) lines.push(`العميل: ${cname}`);
       if (cnote) lines.push(`ملاحظات / العنوان: ${cnote}`);
       lines.push('--------------------------------');
