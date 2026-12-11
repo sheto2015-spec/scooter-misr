@@ -4161,7 +4161,9 @@
       if (entries.length === 0) return;
       const cname = document.getElementById('custName').value.trim();
       const cnote = document.getElementById('custNote').value.trim();
+      const ship = currentShip();
       let lines = ['*طلب جديد — اسكوتر مصر (سعر خاص للجملة)*'];
+      lines.push(`*الشحن:* ${ship.label}${ship.fee > 0 ? ` (+ ${ship.fee.toLocaleString()} ج.م)` : ''}`);
       if (cname) lines.push(`العميل: ${cname}`);
       if (cnote) lines.push(`ملاحظات / العنوان: ${cnote}`);
       lines.push('--------------------------------');
@@ -4176,12 +4178,11 @@
         lines.push(`   الكمية: ${q} × ${it.price_fmt} = ${sub.toLocaleString()} ج.م`);
       });
       lines.push('--------------------------------');
-      lines.push(`*الشحن:* ${currentShip().label}`);
       lines.push(`*إجمالي القطع:* ${totalQty}`);
-      const waFee = currentShip().fee;
+      const waFee = ship.fee;
       if (waFee > 0) {
         lines.push(`*تمن القطع:* ${totalPrice.toLocaleString()} ج.م`);
-        lines.push(`*الشحن:* ${waFee.toLocaleString()} ج.م`);
+        lines.push(`*قيمة الشحن:* ${waFee.toLocaleString()} ج.م`);
       }
       lines.push(`*الإجمالي الكلي:* ${(totalPrice + waFee).toLocaleString()} ج.م`);
       const url = `https://wa.me/201091862828?text=${encodeURIComponent(lines.join('\n'))}`;
