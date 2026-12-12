@@ -4547,6 +4547,9 @@
         lines.push(`*قيمة الشحن:* ${waFee.toLocaleString()} ج.م`);
       }
       lines.push(`*الإجمالي الكلي:* ${(totalPrice + waFee).toLocaleString()} ج.م`);
+      if (ship.id === 'connect') {
+        lines.push('عشان السواق يوصلك بسرعة، ابعت لوكيشنك هنا في الشات (زرار + ← الموقع).');
+      }
       return lines;
     }
 
