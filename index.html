@@ -701,18 +701,20 @@
     .modal-extra {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
-      padding: 8px 16px 0;
+      gap: 8px;
+      padding: 10px 16px 0;
       background: #ffffff;
+      justify-content: center;
     }
     .modal-extra img {
-      width: 72px;
-      height: 72px;
+      width: 112px;
+      height: 112px;
       object-fit: cover;
       border: 1px solid #e2e8f0;
       border-radius: 6px;
       background: #ffffff;
       display: block;
+      cursor: zoom-in;
     }
   </style>
 </head>
@@ -5164,6 +5166,11 @@
         mExtra.innerHTML = (it.extra || []).map(function (src) {
           return '<img src="' + src + '" alt="" loading="lazy" decoding="async">';
         }).join('');
+        Array.prototype.forEach.call(mExtra.querySelectorAll('img'), function (el) {
+          el.addEventListener('click', function () {
+            document.getElementById('mImg').src = el.src;
+          });
+        });
       }
       document.getElementById('mMeta').textContent = `#${idx} — ${it.cat}`;
       document.getElementById('mTitle').textContent = it.name;
