@@ -638,6 +638,7 @@
     .ship-txt { display: flex; flex-direction: column; gap: 1px; }
     .ship-main { font-weight: 700; color: var(--navy); }
     .ship-sub { font-size: 0.78rem; color: var(--muted); }
+    .ship-map { font-size: 0.78rem; color: var(--blue); font-weight: 700; text-decoration: underline; margin-top: 2px; display: none; }
     .cart-footer { padding: 12px 14px; border-top: 1px solid #e2e8f0; }
     .cart-total-line {
       display: flex;
@@ -4766,6 +4767,7 @@
         <input type="text" id="custNote" placeholder="العنوان أو أي ملاحظات (اختياري)">
         <div class="ship-box">
           <div class="ship-note">الشحن على العميل — اختار طريقة الشحن</div>
+          <label class="ship-opt" id="shipOptPickup"><input type="radio" name="shipMethod" value="pickup" onchange="setShip('pickup')"><span class="ship-txt"><span class="ship-main">استلام من المحل</span><span class="ship-sub">شارع الرشاح، الخصوص، القليوبية — بدون رسوم شحن</span><span class="ship-sub">📞 المحل: 01091862828</span><a class="ship-map" id="shopMapLink" href="#" target="_blank" rel="noopener">📍 لوكيشن المحل على جوجل ماب</a></span></label>
           <label class="ship-opt" id="shipOptPost"><input type="radio" name="shipMethod" value="post" onchange="setShip('post')"><span class="ship-txt"><span class="ship-main">البريد السريع المصري</span><span class="ship-sub">100 جنيه تتزود على إجمالي الأوردر</span></span></label>
           <label class="ship-opt" id="shipOptArgent"><input type="radio" name="shipMethod" value="argent" onchange="setShip('argent')"><span class="ship-txt"><span class="ship-main">شركة أرجنت</span><span class="ship-sub">العميل بيدفع الشحن للمندوب</span></span></label>
           <label class="ship-opt" id="shipOptBus"><input type="radio" name="shipMethod" value="bus" onchange="setShip('bus')"><span class="ship-txt"><span class="ship-main">موقف عبود أو السلام</span><span class="ship-sub">100 جنيه تتزود على إجمالي الأوردر</span></span></label>
@@ -4803,6 +4805,7 @@
     } catch(e) { cart = {}; }
 
     const SHIP_OPTIONS = [
+      { id: 'pickup', short: 'استلام من المحل', fee: 0, label: 'استلام من المحل', note: 'بدون رسوم شحن' },
       { id: 'post', short: 'البريد السريع المصري', fee: 100, label: 'البريد السريع المصري', note: '+ 100 ج.م على الإجمالي' },
       { id: 'argent', short: 'شركة أرجنت', fee: 0, label: 'شركة أرجنت', note: 'العميل بيدفع الشحن للمندوب' },
       { id: 'bus', short: 'موقف عبود أو السلام', fee: 100, label: 'موقف عبود أو السلام', note: '+ 100 ج.م على الإجمالي' },
@@ -5144,11 +5147,16 @@
         return null;
       }
       let lines = ['*طلب جديد — اسكوتر مصر (سعر خاص للجملة)*'];
-      lines.push(`*الشحن:* ${ship.label} (${ship.note})`);
+      if (ship.id === 'pickup') {
+        lines.push('*الاستلام:* من المحل — شارع الرشاح، الخصوص، القليوبية');
+        lines.push('*تليفون المحل:* 01091862828');
+      } else {
+        lines.push(`*الشحن:* ${ship.label} (${ship.note})`);
+      }
       if (ship.id === 'connect') lines.push(`*لوكيشن الاستلام:* ${loc}`);
       if (cname) lines.push(`العميل: ${cname}`);
       if (cphone) lines.push(`الموبايل: ${cphone}`);
-      if (cnote) lines.push(`ملاحظات / العنوان: ${cnote}`);
+      if (cnote) lines.push(ship.id === 'pickup' ? `ملاحظات: ${cnote}` : `ملاحظات / العنوان: ${cnote}`);
       lines.push('--------------------------------');
       let totalQty = 0;
       let totalPrice = 0;
@@ -5184,6 +5192,13 @@
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape') { closeZoom(); closeCart(); }
     });
+
+    // Shop pickup location link (fill SHOP_MAP_URL when the Google Maps link is available)
+    const SHOP_MAP_URL = '';
+    (function initShopMapLink() {
+      const a = document.getElementById('shopMapLink');
+      if (a && SHOP_MAP_URL) { a.href = SHOP_MAP_URL; a.style.display = 'block'; }
+    })();
 
     // Restore saved cart on load
     Object.keys(cart).forEach(k => renderSlot(Number(k)));
