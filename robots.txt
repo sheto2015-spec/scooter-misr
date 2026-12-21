@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://sheto2015-spec.github.io/scooter-misr/sitemap.xml
