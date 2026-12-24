@@ -791,6 +791,21 @@
     .rb-no{background:#e2e8f0;color:#0f172a}
     .export-btns{display:flex;gap:8px;margin:0 0 8px}
     .export-btn{flex:1;background:#ffffff;border:1px solid var(--navy);color:var(--navy);border-radius:8px;padding:9px 10px;font-size:.82rem;font-weight:800;font-family:inherit;cursor:pointer}
+  
+    /* ==== إضافة: شريط علوي ثابت (اسم المحل + بحث + السلة) ==== */
+    .top-bar{position:fixed;top:0;left:0;right:0;z-index:8500;display:none;align-items:center;gap:8px;
+      padding:6px 10px;background:var(--navy);color:#ffffff;border-bottom:2px solid var(--gold);
+      box-shadow:0 4px 14px rgba(0,0,0,.28)}
+    .top-bar.on{display:flex}
+    .top-bar .tb-name{font-size:.78rem;font-weight:800;line-height:1.15;white-space:nowrap}
+    .top-bar .tb-name small{display:block;font-size:.6rem;font-weight:600;opacity:.8}
+    .top-bar input{flex:1;min-width:0;height:34px;border:none;border-radius:8px;padding:0 10px;
+      font-size:.85rem;font-family:inherit;background:#ffffff;color:#0f172a}
+    .top-bar .tb-cart{display:inline-flex;align-items:center;gap:5px;background:var(--wa-green);color:#ffffff;
+      border:none;border-radius:8px;padding:7px 10px;font-size:.78rem;font-weight:800;font-family:inherit;
+      cursor:pointer;white-space:nowrap}
+    .top-bar .tb-cart.empty{background:rgba(255,255,255,.18)}
+    @media (min-width:760px){ .top-bar .tb-name{font-size:.9rem} .top-bar input{max-width:420px} }
   </style>
 </head>
 <body>
@@ -5269,6 +5284,7 @@
       if (document.getElementById('cartModal').classList.contains('open')) {
         renderCartModal();
       }
+      if (window.__syncStickyCart) window.__syncStickyCart();
     }
 
     function changeQty(idx, delta) {
@@ -5628,6 +5644,49 @@
   /* ==== إضافات الكتالوج: طرق الدفع، تاريخ التحديث، أعداد الأقسام، العروض، الكرتونة، تصدير Excel/PDF ==== */
   (function () {
     var R = window.CATALOG_RULES || { offerFor: function () { return null; }, cartonFor: function () { return 0; }, hasOffer: function () { return false; } };
+
+    /* ---------- الشريط العلوي الثابت: اسم المحل + بحث + السلة ---------- */
+    (function stickyBar() {
+      var bar = document.createElement('div');
+      bar.className = 'top-bar';
+      bar.id = 'topBar';
+      bar.innerHTML = '<div class="tb-name">اسكوتر مصر<small>Scooter Misr</small></div>'
+        + '<input id="tbQ" type="search" placeholder="ابحث عن قطعة أو رقم..." aria-label="بحث سريع" autocomplete="off">'
+        + '<button type="button" class="tb-cart empty" id="tbCart" aria-label="مراجعة الطلب">🛒 <span id="tbCount">0</span></button>';
+      document.body.appendChild(bar);
+
+      var mainQ = document.getElementById('q');
+      var tbQ = document.getElementById('tbQ');
+      if (mainQ && tbQ) {
+        tbQ.addEventListener('input', function () {
+          mainQ.value = tbQ.value;
+          mainQ.dispatchEvent(new Event('input'));
+        });
+        mainQ.addEventListener('input', function () {
+          if (tbQ.value !== mainQ.value) tbQ.value = mainQ.value;
+        });
+      }
+      var tbCart = document.getElementById('tbCart');
+      if (tbCart) tbCart.addEventListener('click', function () {
+        if (typeof openCart === 'function') openCart();
+      });
+
+      window.__syncStickyCart = function () {
+        var n = 0;
+        for (var k in cart) { if (cart[k] > 0) n += cart[k]; }
+        var c = document.getElementById('tbCount');
+        if (c) c.textContent = n;
+        var b = document.getElementById('tbCart');
+        if (b) b.classList.toggle('empty', n === 0);
+      };
+
+      function onScroll() {
+        bar.classList.toggle('on', window.scrollY > 280);
+      }
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+      window.__syncStickyCart();
+    })();
 
     /* ---------- طرق الدفع ---------- */
     var PAY = [
