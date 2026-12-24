@@ -806,6 +806,16 @@
       cursor:pointer;white-space:nowrap}
     .top-bar .tb-cart.empty{background:rgba(255,255,255,.18)}
     @media (min-width:760px){ .top-bar .tb-name{font-size:.9rem} .top-bar input{max-width:420px} }
+  
+    /* ==== إضافة: ترتيب سلة الطلب وأزرارها ==== */
+    .cart-actions{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+    .act-btn{border:none;border-radius:10px;padding:12px;font-size:.95rem;font-weight:800;font-family:inherit;cursor:pointer;width:100%;line-height:1.4}
+    .act-wa{background:var(--wa-green);color:#ffffff;font-size:1.02rem;padding:14px}
+    .act-out{background:#ffffff;border:1px solid var(--navy);color:var(--navy)}
+    .act-links{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:6px}
+    .act-link{background:none;border:none;color:var(--muted);font-size:.8rem;font-weight:800;font-family:inherit;cursor:pointer;text-decoration:underline;padding:4px}
+    .act-link.danger{color:#b91c1c}
+    .act-sep{color:var(--muted);font-size:.8rem}
   </style>
 </head>
 <body>
@@ -4917,9 +4927,11 @@
       <button class="modal-close" onclick="closeCart()">✕</button>
       <div class="cart-header">سلة الطلبات — اسكوتر مصر</div>
       <div class="cart-items" id="cartItems"></div>
+      <div class="pay-sec" id="paySecCart"></div>
       <div class="cart-form">
         <input type="text" id="custName" placeholder="اسم العميل أو المحل (اختياري)">
         <input type="tel" id="custPhone" inputmode="tel" placeholder="رقم الموبايل (اختياري)">
+        <input type="text" id="custNote" placeholder="العنوان أو أي ملاحظات (اختياري)">
         <select id="custGov" onchange="onGovChange()">
           <option value="">المحافظة (اختياري)</option>
           <option value="القاهرة">القاهرة</option>
@@ -4950,7 +4962,6 @@
           <option value="الوادي الجديد">الوادي الجديد</option>
           <option value="مطروح">مطروح</option>
         </select>
-        <input type="text" id="custNote" placeholder="العنوان أو أي ملاحظات (اختياري)">
         <div class="ship-box">
           <div class="ship-note">الشحن على العميل — اختار طريقة الشحن</div>
           <label class="ship-opt" id="shipOptPickup"><input type="radio" name="shipMethod" value="pickup" onchange="setShip('pickup')"><span class="ship-txt"><span class="ship-main">استلام من المحل</span><span class="ship-sub">شارع الرشاح، الخصوص، القليوبية — بدون رسوم شحن</span><span class="ship-sub">📞 المحل: 01091862828</span><a class="ship-map" id="shopMapLink" href="#" target="_blank" rel="noopener">📍 لوكيشن المحل على جوجل ماب</a></span></label>
@@ -4968,20 +4979,22 @@
           </div>
         </div>
       </div>
-      <div class="pay-sec" id="paySecCart"></div>
       <div class="cart-footer">
         <div class="cart-breakdown" id="cartBreakdown" style="display:none;"></div>
         <div class="cart-total-line">
           <span>الإجمالي الكلي:</span>
           <span id="cartTotalTxt">0 ج.م</span>
         </div>
-        <div class="export-btns">
-          <button type="button" class="export-btn" onclick="exportOrderCSV()">تحميل الطلب Excel</button>
-          <button type="button" class="export-btn" onclick="exportOrderPrint()">فاتورة PDF</button>
-        </div>
-        <div class="cart-btns">
-          <button class="send-wa-btn" onclick="sendOrderWA()">إرسال الطلب عبر واتساب 💬</button>
-          <button class="clear-btn" onclick="clearCart()">مسح</button>
+        <div class="cart-actions">
+          <button type="button" class="act-btn act-wa" onclick="sendOrderWA()">إرسال الطلب على واتساب 💬</button>
+          <button type="button" class="act-btn act-out" onclick="sendOrderExcelWA()">إرسال الطلب كملف Excel عبر واتساب</button>
+          <button type="button" class="act-btn act-out" onclick="exportOrderCSV()">تحميل الطلب كملف Excel</button>
+          <button type="button" class="act-btn act-out" onclick="exportOrderPrint()">تحميل الطلب كفاتورة PDF</button>
+          <div class="act-links">
+            <button type="button" class="act-link" id="copyOrder">نسخ الطلب</button>
+            <span class="act-sep">·</span>
+            <button type="button" class="act-link danger" id="clearOrder">تفريغ السلة</button>
+          </div>
         </div>
       </div>
     </div>
@@ -5576,6 +5589,8 @@
       return lines;
     }
 
+    window.__buildOrderLines = buildOrderLines;
+
     function sendOrderWA() {
       const lines = buildOrderLines();
       if (!lines) return;
@@ -5833,9 +5848,9 @@
       a.href = u; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
     }
-    window.exportOrderCSV = function () {
+    function orderCSVText() {
       var rows = orderRows();
-      if (!rows.length) { alert('السلة فاضية، ضيف أصناف الأول.'); return; }
+      if (!rows.length) return null;
       var m = orderMeta(), now = stampNow();
       var L = [];
       L.push(['طلب من كتالوج اسكوتر مصر']);
@@ -5855,11 +5870,68 @@
       if (sumDisc) L.push(['', '', '', '', '', 'خصم العروض', sumDisc]);
       if (m.ship.fee) L.push(['', '', '', '', '', 'الشحن', m.ship.fee]);
       L.push(['', '', '', '', '', 'الإجمالي الكلي', sumNet + (m.ship.fee || 0)]);
-      var csv = L.map(function (row) {
+      return L.map(function (row) {
         return row.map(function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }).join(',');
       }).join('\r\n');
-      downloadBlob(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' }), 'طلب اسكوتر مصر ' + now.replace(/[: ]/g, '-') + '.csv');
+    }
+    function csvFileName() {
+      return 'طلب اسكوتر مصر ' + stampNow().replace(/[: ]/g, '-') + '.csv';
+    }
+    window.exportOrderCSV = function () {
+      var txt = orderCSVText();
+      if (!txt) { alert('السلة فاضية، ضيف أصناف الأول.'); return; }
+      downloadBlob(new Blob(['\ufeff' + txt], { type: 'text/csv;charset=utf-8;' }), csvFileName());
     };
+    /* إرسال الطلب كملف Excel على واتساب */
+    window.sendOrderExcelWA = function () {
+      var txt = orderCSVText();
+      if (!txt) { alert('السلة فاضية، ضيف أصناف الأول.'); return; }
+      var rows = orderRows(), m = orderMeta();
+      var total = rows.reduce(function (a, r) { return a + r.net; }, 0) + (m.ship.fee || 0);
+      var short = '*طلب جديد — اسكوتر مصر*\nعدد الأصناف: ' + rows.length + ' | الإجمالي: ' + total.toLocaleString() + ' ج.م\n(ملف الطلب مرفق)';
+      var name = csvFileName();
+      var blob = new Blob(['\ufeff' + txt], { type: 'text/csv;charset=utf-8;' });
+      var file;
+      try { file = new File([blob], name, { type: 'text/csv' }); } catch (e) { file = null; }
+      var fallback = function () {
+        downloadBlob(blob, name);
+        window.open('https://wa.me/201091862828?text=' + encodeURIComponent(short + '\n\n(نزّلنا الملف على جهازك — ارفقه من المشبك في واتساب)'), '_blank');
+      };
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], text: short }).catch(function (err) {
+          if (!err || err.name !== 'AbortError') fallback();
+        });
+        return;
+      }
+      fallback();
+    };
+
+    /* نسخ الطلب / تفريغ السلة */
+    (function wireCartLinks() {
+      var copyBtn = document.getElementById('copyOrder');
+      if (copyBtn) copyBtn.addEventListener('click', function () {
+        var lines = (window.__buildOrderLines ? window.__buildOrderLines() : null);
+        if (!lines) { alert('السلة فاضية، ضيف أصناف الأول.'); return; }
+        copyText(lines.join('\n')).then(function (ok) {
+          copyBtn.textContent = ok ? 'تم نسخ الطلب ✓' : 'تعذر النسخ';
+          setTimeout(function () { copyBtn.textContent = 'نسخ الطلب'; }, 2000);
+        });
+      });
+      var clearBtn = document.getElementById('clearOrder');
+      if (clearBtn) clearBtn.addEventListener('click', function () {
+        if (clearBtn.dataset.arm) {
+          clearBtn.dataset.arm = '';
+          clearBtn.textContent = 'تفريغ السلة';
+          if (typeof clearCart === 'function') clearCart();
+          return;
+        }
+        clearBtn.dataset.arm = '1';
+        clearBtn.textContent = 'اضغط للتأكيد';
+        setTimeout(function () {
+          if (clearBtn.dataset.arm) { clearBtn.dataset.arm = ''; clearBtn.textContent = 'تفريغ السلة'; }
+        }, 3000);
+      });
+    })();
 
     /* ---------- فاتورة PDF (طباعة من المتصفح) ---------- */
     window.exportOrderPrint = function () {
