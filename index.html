@@ -5009,19 +5009,37 @@
        القاعدة العامة لكل الأصناف: خصم percent% لو الكمية qty أو أكثر (من نفس الصنف).
        عدّل الأرقام هنا وبس، وهي بتتطبق على السلة والإجمالي ورسالة الواتساب. */
     const OFFER_RULE = { qty: 10, percent: 5 };
-    /* خصومات خاصة لأصناف معينة (اختياري): رقم الصنف: { qty: 3, percent: 10 } — بتغلب القاعدة العامة */
-    const OFFERS = {};
+    /* خصومات خاصة لأصناف معينة — المفتاح رقم الصنف.
+       until (اختياري): آخر لحظة للعرض. بعدها الصنف بيرجع للقاعدة العامة لوحده من غير تعديل. */
+    const OFFERS = {
+      41: { qty: 1, percent: 25, until: '2027-01-01T02:00:00+02:00' }
+    };
     /* عدد قطع الكرتونة لكل صنف: رقم الصنف: العدد */
     const CARTONS = {};
-    function validOffer(o) { return (o && o.qty > 0 && o.percent > 0) ? o : null; }
+    function offerLive(o) {
+      if (!o) return false;
+      if (o.until) { const t = Date.parse(o.until); if (!isNaN(t) && Date.now() >= t) return false; }
+      return true;
+    }
+    function validOffer(o) { return (o && o.qty > 0 && o.percent > 0 && offerLive(o)) ? o : null; }
     function itemOffer(id) { return validOffer(OFFERS[id] || OFFERS[String(id)]); }
-    function offerFor(id) { return itemOffer(id) || validOffer(OFFER_RULE); }
+    /* العرض الساري للصنف: الأعلى نسبةً بين عرض الصنف والقاعدة العامة (مش الاتنين مع بعض) */
+    function offerFor(id, qty) {
+      const cands = [];
+      const it = itemOffer(id);
+      const rule = validOffer(OFFER_RULE);
+      if (it && (qty == null || qty >= it.qty)) cands.push(it);
+      if (rule && (qty == null || qty >= rule.qty)) cands.push(rule);
+      if (!cands.length) return null;
+      cands.sort((a, b) => b.percent - a.percent);
+      return cands[0];
+    }
     function cartonFor(id) { const c = CARTONS[id] || CARTONS[String(id)]; return (c > 0) ? c : 0; }
     function hasOffer(id) { return !!offerFor(id); }
     function qtyLabel(n) { return (n === 1) ? 'قطعة واحدة' : (n === 2 ? 'قطعتين' : n + ' قطع'); }
     function lineTotal(id, q) {
       const it = ITEMS[id]; if (!it) return 0;
-      const o = offerFor(id), gross = q * it.price;
+      const o = offerFor(id, q), gross = q * it.price;
       return (o && q >= o.qty) ? Math.round(gross * (100 - o.percent) / 100) : gross;
     }
     function lineDiscount(id, q) { const it = ITEMS[id]; if (!it) return 0; return q * it.price - lineTotal(id, q); }
@@ -5486,8 +5504,8 @@
           <div class="cart-row-info">
             <div class="cart-row-title">#${id} — ${it.name}</div>
             <div class="cart-row-sub">${q} × ${it.price_fmt} = <strong>${sub.toLocaleString()} ج.م</strong>`
-          + (disc > 0 ? `<span class="offer-save">خصم ${offerFor(id).percent}% (−${disc.toLocaleString()} ج.م)</span>` : '')
-          + (function () { const o = offerFor(id); return (o && q < o.qty) ? `<div class="offer-hint">ضيف ${o.qty - q} كمان وخد خصم ${o.percent}%</div>` : ''; })()
+          + (disc > 0 ? `<span class="offer-save">خصم ${offerFor(id, q).percent}% (−${disc.toLocaleString()} ج.م)</span>` : '')
+          + (function () { const o = offerFor(id, q); return (o && q < o.qty) ? `<div class="offer-hint">ضيف ${o.qty - q} كمان وخد خصم ${o.percent}%</div>` : ''; })()
           + (cartonFor(id) ? `<div class="carton-note">الكرتونة ${cartonFor(id)} قطعة</div>` : '')
           + `</div>
           </div>
@@ -5575,7 +5593,7 @@
         totalPrice += sub;
         totalDiscount += disc;
         lines.push(`${i + 1}. *#${id}* | ${it.name}`);
-        lines.push(`   الكمية: ${q} × ${it.price_fmt} = ${sub.toLocaleString()} ج.م` + (disc > 0 ? ` (خصم ${offerFor(id).percent}%)` : ''));
+        lines.push(`   الكمية: ${q} × ${it.price_fmt} = ${sub.toLocaleString()} ج.م` + (disc > 0 ? ` (خصم ${offerFor(id, q).percent}%)` : ''));
       });
       lines.push('--------------------------------');
       lines.push(`*إجمالي القطع:* ${totalQty}`);
@@ -5778,13 +5796,17 @@
           if (top) {
             var badge = document.createElement('span');
             badge.className = 'offer-badge';
-            badge.textContent = '🔥 خصم ' + o.percent + '%';
+            badge.textContent = '🔥 خصم ' + o.percent + '%' + (o.until ? ' لفترة محدودة' : '');
             top.appendChild(badge);
           }
           if (nameEl) {
             var cond = document.createElement('div');
             cond.className = 'offer-cond';
-            cond.textContent = 'خصم ' + o.percent + '% عند شراء ' + (R.qtyLabel ? R.qtyLabel(o.qty) : o.qty) + ' أو أكثر';
+            var condText = (o.qty <= 1)
+              ? 'خصم ' + o.percent + '% من أول قطعة'
+              : 'خصم ' + o.percent + '% عند شراء ' + (R.qtyLabel ? R.qtyLabel(o.qty) : o.qty) + ' أو أكثر';
+            if (o.until) condText += ' — لفترة محدودة';
+            cond.textContent = condText;
             nameEl.insertAdjacentElement('afterend', cond);
           }
         }
