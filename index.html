@@ -757,6 +757,20 @@
       display: block;
       cursor: zoom-in;
     }
+  
+    /* ==== إضافة: طرق الدفع + تاريخ آخر تحديث (بدون تغيير تصميم موجود) ==== */
+    .hero-upd{font-size:.74rem;color:#e2e8f0;opacity:.92;margin-top:6px;font-weight:600;line-height:1.5}
+    .hero-upd .ltr{font-weight:800;letter-spacing:.4px}
+    .pay-sec{margin:14px 0 10px;background:#ffffff;border:1px solid var(--border);border-radius:12px;padding:10px 12px}
+    .pay-sec .pay-head{font-size:.92rem;font-weight:800;color:var(--navy);margin-bottom:3px}
+    .pay-sec .pay-note{font-size:.74rem;color:var(--muted);margin-bottom:6px;line-height:1.5}
+    .pay-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px dashed var(--border)}
+    .pay-row:first-of-type{border-top:0}
+    .pay-info b{display:block;font-size:.9rem;color:var(--navy);line-height:1.35}
+    .pay-info small{display:block;font-size:.72rem;color:var(--muted)}
+    .pay-num{display:inline-block;margin-top:3px;font-size:1rem;font-weight:800;letter-spacing:.6px;color:#0f172a}
+    .pay-copy{background:var(--navy);color:#ffffff;border:none;border-radius:8px;padding:8px 14px;font-size:.8rem;font-weight:800;font-family:inherit;cursor:pointer;white-space:nowrap}
+    .pay-copy.copied{background:var(--wa-green)}
   </style>
 </head>
 <body>
@@ -765,6 +779,7 @@
     <div class="hero-center">
       <div class="hero-title">اسكوتر مصر | Scooter Misr</div>
       <div class="hero-sub">سعر خاص للجملة</div>
+      <div class="hero-upd" id="heroUpd" hidden></div>
     </div>
     <div class="hero-contact">
       <div>العنوان: شارع الرشاح - الخصوص</div>
@@ -4835,9 +4850,11 @@
   </div>
 
   <!-- Floating Cart Bar -->
+  <section class="pay-sec" id="paySecMain" aria-label="طرق الدفع"></section>
+
   <div class="cart-bar" id="cartBar">
     <div class="cart-summary" id="cartSummary"></div>
-    <button class="cart-open-btn" onclick="openCart()">عرض السلة وإرسال الطلب</button>
+    <button class="cart-open-btn" onclick="openCart()">مراجعة الطلب</button>
   </div>
 
   <!-- Lightbox Zoom Modal -->
@@ -4915,6 +4932,7 @@
           </div>
         </div>
       </div>
+      <div class="pay-sec" id="paySecCart"></div>
       <div class="cart-footer">
         <div class="cart-breakdown" id="cartBreakdown" style="display:none;"></div>
         <div class="cart-total-line">
@@ -5483,5 +5501,79 @@
     Object.keys(cart).forEach(k => renderSlot(Number(k)));
     updateCartUI();
   </script>
+
+<script>
+  /* ==== إضافة: طرق الدفع + تاريخ آخر تحديث + عدد الأصناف في كل قسم ==== */
+  (function () {
+    var PAY = [
+      { name: 'انستاباي', sub: 'على رقم 01091862828', num: '01091862828' },
+      { name: 'فودافون كاش', sub: 'باسم محمود سعيد — 01091862828', num: '01091862828' }
+    ];
+    function payBlockHTML() {
+      return '<div class="pay-head">طرق الدفع</div>'
+        + '<div class="pay-note">الطلب بيتأكد بعد وصول التحويل فعليًا — ابعت صورة التحويل على واتساب.</div>'
+        + PAY.map(function (p) {
+            return '<div class="pay-row"><div class="pay-info"><b>' + p.name + '</b><small>' + p.sub + '</small>'
+              + '<span class="ltr pay-num">' + p.num + '</span></div>'
+              + '<button type="button" class="pay-copy" data-copy="' + p.num + '">نسخ</button></div>';
+          }).join('');
+    }
+    ['paySecMain', 'paySecCart'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.innerHTML = payBlockHTML();
+    });
+
+    function legacyCopy(t) {
+      try {
+        var a = document.createElement('textarea');
+        a.value = t; a.style.position = 'fixed'; a.style.opacity = '0';
+        document.body.appendChild(a); a.select();
+        var ok = document.execCommand('copy'); a.remove(); return ok;
+      } catch (e) { return false; }
+    }
+    function copyText(t) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(t).then(function () { return true; }).catch(function () { return legacyCopy(t); });
+      }
+      return Promise.resolve(legacyCopy(t));
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('[data-copy]') : null;
+      if (!b) return;
+      copyText(b.getAttribute('data-copy')).then(function (ok) {
+        var old = b.textContent;
+        b.textContent = ok ? 'تم النسخ ✓' : 'انسخ الرقم';
+        if (ok) b.classList.add('copied');
+        setTimeout(function () { b.textContent = old; b.classList.remove('copied'); }, 1800);
+      });
+    });
+
+    /* تاريخ آخر تحديث: من وقت نشر الملف على السيرفر — بيتغير لوحده مع كل نشر */
+    (function stamp() {
+      var el = document.getElementById('heroUpd');
+      if (!el) return;
+      var d = new Date(document.lastModified);
+      if (isNaN(d.getTime())) return;
+      var p = function (n) { return (n < 10 ? '0' : '') + n; };
+      var cards = document.querySelectorAll('#grid .card').length;
+      el.innerHTML = 'آخر تحديث: <span class="ltr">' + p(d.getDate()) + '-' + p(d.getMonth() + 1) + '-' + d.getFullYear()
+        + '</span> · ' + cards + ' صنف';
+      el.hidden = false;
+    })();
+
+    /* عدد الأصناف في كل قسم */
+    (function catCounts() {
+      var cards = Array.prototype.slice.call(document.querySelectorAll('#grid .card'));
+      document.querySelectorAll('.cat-bar .cat-btn').forEach(function (btn) {
+        var cat = btn.getAttribute('data-cat');
+        var n = (cat === 'ALL') ? cards.length : cards.filter(function (c) {
+          return c.getAttribute('data-cat') === cat;
+        }).length;
+        var label = btn.textContent.replace(/\s*\(\d+\)\s*$/, '').trim();
+        btn.textContent = label + ' (' + n + ')';
+      });
+    })();
+  })();
+</script>
 </body>
 </html>
