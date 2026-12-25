@@ -5372,6 +5372,9 @@
 
     function applyFilter() {
       const q = normalizeCatalogText(document.getElementById('q').value);
+      /* لو البحث رقم صنف موجود بالظبط، نعرض الصنف ده بس */
+      const qIsNum = /^\d{1,3}$/.test(q);
+      const numHit = qIsNum && !!document.querySelector('#grid .card[data-idx="' + q + '"]');
       const cards = document.querySelectorAll('#grid .card');
       const selectedModel = MODEL_FILTERS.find(model => model.key === activeModel) || MODEL_FILTERS[0];
       const selectedWatt = WATT_FILTERS.find(band => band.key === activeWatt) || WATT_FILTERS[0];
@@ -5386,7 +5389,7 @@
         const matchText = !q || searchable.includes(q);
         const matchModel = modelMatchesItem(item, selectedModel);
         const matchWatt = wattMatchesItem(item, selectedWatt);
-        const show = matchCat && matchText && matchModel && matchWatt;
+        const show = numHit ? (String(card.dataset.idx) === q) : (matchCat && matchText && matchModel && matchWatt);
         card.style.display = show ? '' : 'none';
         if (show) shown++;
       });
