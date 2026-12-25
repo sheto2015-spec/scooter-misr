@@ -5836,14 +5836,14 @@
 
     /* ---------- طرق الدفع ---------- */
     var PAY = [
-      { name: 'انستاباي', sub: 'تحويل فوري من تطبيق البنك', num: '01091862828' },
+      { name: 'انستاباي', sub: '', num: '01091862828' },
       { name: 'فودافون كاش', sub: 'باسم محمود سعيد', num: '01091862828' }
     ];
     function payBlockHTML() {
       return '<div class="pay-head">طرق الدفع</div>'
         + '<div class="pay-note">الطلب بيتأكد بعد وصول التحويل فعليًا — ابعت صورة التحويل على واتساب.</div>'
         + PAY.map(function (p) {
-            return '<div class="pay-row"><div class="pay-info"><b>' + p.name + '</b><small>' + p.sub + '</small>'
+            return '<div class="pay-row"><div class="pay-info"><b>' + p.name + '</b>' + (p.sub ? '<small>' + p.sub + '</small>' : '')
               + '<span class="ltr pay-num">' + p.num + '</span></div>'
               + '<button type="button" class="pay-copy" data-copy="' + p.num + '">نسخ</button></div>';
           }).join('');
