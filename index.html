@@ -829,7 +829,7 @@
     .offers-sub{font-size:.72rem;opacity:.85;font-weight:700;text-align:center}
     .offers-back{background:rgba(255,255,255,.16);color:#ffffff;border:none;border-radius:8px;padding:8px 10px;font-size:.78rem;font-weight:800;font-family:inherit;cursor:pointer;white-space:nowrap}
     .offers-empty{text-align:center;color:var(--muted);font-weight:800;padding:26px 10px}
-    .price-box s{color:var(--muted);font-weight:700;font-size:.82rem;margin-inline-end:6px}
+    .price-box s{color:var(--muted);font-weight:700;font-size:.8rem;margin-inline-end:8px;opacity:.85}
     .price-box .new-price{color:#b45309;font-weight:900;font-size:1.05rem}
   </style>
 </head>
@@ -5901,7 +5901,11 @@
       var t = (o.qty <= 1)
         ? 'خصم ' + o.percent + '% من أول قطعة'
         : 'خصم ' + o.percent + '% عند شراء ' + (R.qtyLabel ? R.qtyLabel(o.qty) : o.qty) + ' أو أكثر';
-      return t + (o.until ? ' — لفترة محدودة' : '');
+      if (o.until) {
+        const d = new Date(Date.parse(o.until));
+        if (!isNaN(d.getTime())) t += ' — لحد ' + d.getDate() + '-' + (d.getMonth() + 1) + '-' + d.getFullYear();
+      }
+      return t;
     }
     function buildOffers() {
       var grid = document.getElementById('offersGrid');
@@ -5921,7 +5925,7 @@
           + '<span class="offer-badge">' + (o.percent > 5 ? '🔥 ' : '') + 'خصم ' + o.percent + '%' + (o.until ? ' لفترة محدودة' : '') + '</span></div>'
           + '<div class="prod-name">' + it.name + '</div>'
           + '<div class="offer-cond">' + offerCondText(o) + '</div>'
-          + '<div class="card-bottom"><div class="price-box"><s>' + it.price_fmt + '</s><span class="new-price">' + now.toLocaleString() + '</span> ج.م</div>'
+          + '<div class="card-bottom"><div class="price-box"><s>' + it.price_fmt + ' ج.م</s> <span class="new-price">' + now.toLocaleString() + ' ج.م</span></div>'
           + '<div class="qty-slot"></div></div></div></div>';
       }).join('');
       var sub = document.getElementById('offersSub');
