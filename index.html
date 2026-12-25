@@ -5822,7 +5822,7 @@
           if (top) {
             var badge = document.createElement('span');
             badge.className = 'offer-badge';
-            badge.textContent = '🔥 خصم ' + o.percent + '%' + (o.until ? ' لفترة محدودة' : '');
+            badge.textContent = (o.percent > 5 ? '🔥 ' : '') + 'خصم ' + o.percent + '%' + (o.until ? ' لفترة محدودة' : '');
             top.appendChild(badge);
           }
           if (nameEl) {
@@ -5918,7 +5918,7 @@
           + '<img src="' + img + '"' + (fb ? ' data-fb="' + fb + '" onerror="if(this.src!==this.dataset.fb)this.src=this.dataset.fb;"' : '')
           + ' loading="lazy" decoding="async" alt="' + (it.sku || '') + '"></div>'
           + '<div class="card-body"><div class="card-top"><span class="cat-tag">' + it.cat + '</span>'
-          + '<span class="offer-badge">🔥 خصم ' + o.percent + '%' + (o.until ? ' لفترة محدودة' : '') + '</span></div>'
+          + '<span class="offer-badge">' + (o.percent > 5 ? '🔥 ' : '') + 'خصم ' + o.percent + '%' + (o.until ? ' لفترة محدودة' : '') + '</span></div>'
           + '<div class="prod-name">' + it.name + '</div>'
           + '<div class="offer-cond">' + offerCondText(o) + '</div>'
           + '<div class="card-bottom"><div class="price-box"><s>' + it.price_fmt + '</s><span class="new-price">' + now.toLocaleString() + '</span> ج.م</div>'
