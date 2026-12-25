@@ -818,6 +818,19 @@
     .act-link{background:none;border:none;color:var(--muted);font-size:.8rem;font-weight:800;font-family:inherit;cursor:pointer;text-decoration:underline;padding:4px}
     .act-link.danger{color:#b91c1c}
     .act-sep{color:var(--muted);font-size:.8rem}
+  
+    /* ==== صفحة العروض ==== */
+    body.offers-mode .hero-banner,body.offers-mode .search-bar,body.offers-mode .model-filter,
+    body.offers-mode .cat-bar,body.offers-mode .new-sec,body.offers-mode .steps,
+    body.offers-mode #grid,body.offers-mode #resultCount,body.offers-mode #paySecMain,
+    body.offers-mode .foot-upd{display:none!important}
+    .offers-head{display:flex;align-items:center;gap:10px;background:var(--navy);color:#ffffff;border-radius:12px;padding:10px 12px;margin:0 0 10px;border:1px solid var(--gold)}
+    .offers-title{font-size:1rem;font-weight:800;text-align:center;line-height:1.3}
+    .offers-sub{font-size:.72rem;opacity:.85;font-weight:700;text-align:center}
+    .offers-back{background:rgba(255,255,255,.16);color:#ffffff;border:none;border-radius:8px;padding:8px 10px;font-size:.78rem;font-weight:800;font-family:inherit;cursor:pointer;white-space:nowrap}
+    .offers-empty{text-align:center;color:var(--muted);font-weight:800;padding:26px 10px}
+    .price-box s{color:var(--muted);font-weight:700;font-size:.82rem;margin-inline-end:6px}
+    .price-box .new-price{color:#b45309;font-weight:900;font-size:1.05rem}
   </style>
 </head>
 <body>
@@ -4896,6 +4909,19 @@
     </div>
   </div>
 
+  <!-- صفحة العروض -->
+  <section class="offers-view" id="offersView" style="display:none">
+    <div class="offers-head">
+      <button type="button" class="offers-back" onclick="hideOffers()">→ رجوع للكتالوج</button>
+      <div style="flex:1">
+        <div class="offers-title">🔥 العروض</div>
+        <div class="offers-sub" id="offersSub"></div>
+      </div>
+    </div>
+    <div class="grid" id="offersGrid"></div>
+    <div class="offers-empty" id="offersEmpty" style="display:none">مفيش عروض دلوقتي — الأسعار كلها زي ما هي.</div>
+  </section>
+
   <!-- Floating Cart Bar -->
   <section class="pay-sec" id="paySecMain" aria-label="طرق الدفع"></section>
 
@@ -5848,6 +5874,93 @@
         var label = btn.textContent.replace(/\s*\(\d+\)\s*$/, '').trim();
         btn.textContent = label + ' (' + n + ')';
       });
+    })();
+
+
+    /* ---------- صفحة العروض ---------- */
+    function stepperHTML(idx, q, fn) {
+      return '<div class="stepper"><button class="step-btn" onclick="' + fn + '(' + idx + ',1)">+</button>'
+        + '<span class="step-qty">' + q + '</span>'
+        + '<button class="step-btn" onclick="' + fn + '(' + idx + ',-1)">-</button></div>';
+    }
+    window.__offerQty = function (idx, d) {
+      if (typeof changeQty === 'function') changeQty(idx, d);
+      renderOffersQty();
+    };
+    function renderOffersQty() {
+      document.querySelectorAll('#offersGrid .card').forEach(function (card) {
+        var idx = card.getAttribute('data-offer');
+        var slot = card.querySelector('.qty-slot');
+        if (!slot) return;
+        var q = cart[idx] || 0;
+        slot.innerHTML = q > 0 ? stepperHTML(idx, q, '__offerQty')
+          : '<button class="add-btn" onclick="__offerQty(' + idx + ',1)">+ أضف للسلة</button>';
+      });
+    }
+    function offerCondText(o) {
+      var t = (o.qty <= 1)
+        ? 'خصم ' + o.percent + '% من أول قطعة'
+        : 'خصم ' + o.percent + '% عند شراء ' + (R.qtyLabel ? R.qtyLabel(o.qty) : o.qty) + ' أو أكثر';
+      return t + (o.until ? ' — لفترة محدودة' : '');
+    }
+    function buildOffers() {
+      var grid = document.getElementById('offersGrid');
+      if (!grid) return 0;
+      var ids = Object.keys(ITEMS).filter(function (id) { return !!R.itemOffer(id); });
+      grid.innerHTML = ids.map(function (id) {
+        var it = ITEMS[id], o = R.itemOffer(id);
+        var now = Math.round(it.price * (100 - o.percent) / 100);
+        var srcCard = document.querySelector('.card[data-idx="' + id + '"] img');
+        var img = srcCard ? srcCard.getAttribute('src') : (it.img || it.zoom);
+        var fb = (srcCard && srcCard.dataset) ? srcCard.dataset.fb : '';
+        return '<div class="card offer" data-offer="' + id + '" data-name="' + (it.name || '') + '">'
+          + '<div class="thumb-wrap" onclick="openZoom(' + id + ')"><span class="num-badge">#' + id + '</span>'
+          + '<img src="' + img + '"' + (fb ? ' data-fb="' + fb + '" onerror="if(this.src!==this.dataset.fb)this.src=this.dataset.fb;"' : '')
+          + ' loading="lazy" decoding="async" alt="' + (it.sku || '') + '"></div>'
+          + '<div class="card-body"><div class="card-top"><span class="cat-tag">' + it.cat + '</span>'
+          + '<span class="offer-badge">🔥 خصم ' + o.percent + '%' + (o.until ? ' لفترة محدودة' : '') + '</span></div>'
+          + '<div class="prod-name">' + it.name + '</div>'
+          + '<div class="offer-cond">' + offerCondText(o) + '</div>'
+          + '<div class="card-bottom"><div class="price-box"><s>' + it.price_fmt + '</s><span class="new-price">' + now.toLocaleString() + '</span> ج.م</div>'
+          + '<div class="qty-slot"></div></div></div></div>';
+      }).join('');
+      var sub = document.getElementById('offersSub');
+      if (sub) sub.textContent = ids.length ? (ids.length + ' صنف عليها خصم') : '';
+      var empty = document.getElementById('offersEmpty');
+      if (empty) empty.style.display = ids.length ? 'none' : 'block';
+      renderOffersQty();
+      return ids.length;
+    }
+    window.showOffers = function () {
+      buildOffers();
+      var v = document.getElementById('offersView');
+      if (v) v.style.display = 'block';
+      document.body.classList.add('offers-mode');
+      window.scrollTo(0, 0);
+      if (location.hash !== '#offers') { try { history.replaceState(null, '', location.pathname + location.search + '#offers'); } catch (e) { location.hash = 'offers'; } }
+    };
+    window.hideOffers = function () {
+      var v = document.getElementById('offersView');
+      if (v) v.style.display = 'none';
+      document.body.classList.remove('offers-mode');
+      if (location.hash === '#offers') { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
+    };
+    (function wireOffers() {
+      var chip = document.querySelector('.cat-btn-offer');
+      if (chip) chip.addEventListener('click', function (e) {
+        e.preventDefault(); e.stopImmediatePropagation();
+        window.showOffers();
+      }, true);
+      var tbQEl = document.getElementById('tbQ');
+      if (tbQEl) tbQEl.addEventListener('input', function () {
+        if (!document.body.classList.contains('offers-mode')) return;
+        var t = String(tbQEl.value || '').trim();
+        document.querySelectorAll('#offersGrid .card').forEach(function (c) {
+          var n = c.getAttribute('data-name') || '';
+          c.style.display = (!t || n.indexOf(t) >= 0) ? '' : 'none';
+        });
+      });
+      if (location.hash === '#offers') window.showOffers();
     })();
 
     /* ---------- تصدير الطلب Excel (CSV) ---------- */
